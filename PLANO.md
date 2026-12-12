@@ -20,7 +20,8 @@ Interpretação provisória: o código reproduz o valor contínuo $\mathcal C=6$
 - **Novo motor exato por função de Green (FFT)**: F = ½ ln det(QᵀGQ). Idêntico ao log-det esparso (testado) e ~1000× mais rápido; L = 2048, r até 16 a₀ em ~2 min. Substitui CHOLMOD como motor de produção.
 - F1: dispersão, equipartição (127,51 ± 0,06 vs 127,5) e espectro por MC local conferem; τ ∝ L^3,6.
 - F2: **C = 6,0 ± 0,1** (0° e 30°), com a_ef = a_area − 0,75 a₀. O valor contínuo é recuperado; a interpretação provisória acima está confirmada, com δ medido em relação ao raio de área.
-- Próximo: F3 (FSS e termo R⁻⁶ com o motor de Green), depois F4 (HMC pré-condicionado) e F6.
+- F3 (12/12): colapso FSS com imagens 2D ok; estimador local dá C = 6,06 e k₆/(k₄a_ef²) ≈ 3,3. bc inclinação fixa/preso: longo alcance tipo log, dependente de L (teoria a conferir).
+- Próximo: F4 (HMC pré-condicionado + TI/BAR contra o motor exato), depois F6.
 
 ## 1. Objetivos
 

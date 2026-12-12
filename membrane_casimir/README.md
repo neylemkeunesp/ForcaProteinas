@@ -17,6 +17,7 @@ pip install -e ".[test]"          # opcional: brew install suite-sparse && pip i
 pytest -q                         # 22 testes
 python scripts/f1_free_membrane.py        # ~1 min
 python scripts/f2_radius_calibration.py   # ~2 min (L = 2048)
+python scripts/f3_pair_potential.py       # ~1 min (L até 4096)
 ```
 
 ## Resultados (12/12/2026)
@@ -33,3 +34,13 @@ python scripts/f2_radius_calibration.py   # ~2 min (L = 2048)
   - ⇒ **C = 6,0 ± 0,1**, o valor contínuo para discos rígidos livres em membrana sem tensão.
 - Lição: o ajuste ingênuo com o raio nominal (protótipo original: C ≈ 2,7 em r = 2) erra por um fator ~2;
   a correção é O(δ/a) e exige r/a₀ ≳ 10 ou a extrapolação acima.
+
+**F3 – potencial de par** (`results/f3_summary.json`, `results/f3_pair_potential.png`)
+- Colapso FSS (r = 8, L = 128…1024): L⁴ΔF/a_ef⁴ vs R/L segue 6[S₄(u) − S₄(½)] com soma de imagens 2D;
+  desvio em u = ¼ cai como L⁻² (≈ 26 % em L = 128, 2 % em L = 1024): é o termo R⁻⁶.
+- Estimador local sem constante aditiva, k₄^loc = −ΔF/ΔS₄ = k₄ + k₆ ΔS₆/ΔS₄ (L = 4096):
+  C = 6,06 (média r = 8…12; 6,04–6,10), confirmando F2. Ordem seguinte: k₆/(k₄ a_ef²) ≈ 3,3.
+  (O ajuste global F = −k₄S₄ − k₆S₆ − k₈S₈ + c é degenerado com a constante c e foi descartado.)
+- Condições de contorno (r = 8): livre → força ∝ R⁻⁵ (V ∝ R⁻⁴) ✓. Inclinação fixa e disco preso:
+  interação de longo alcance, de tipo logarítmico, que depende de L; expoente efetivo da força ≈ 1,8 e ≈ 1,3
+  em R = 160. Comparação com a teoria contínua ainda em aberto.
