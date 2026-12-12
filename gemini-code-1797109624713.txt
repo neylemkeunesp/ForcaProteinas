@@ -1,0 +1,10 @@
+---
+
+### Como executar no terminal
+
+1. Crie o ambiente e rode o script:
+   ```bash
+   bash setup_membrane_casimir.sh
+   cd membrane_casimir
+   python3 -m venv .venv && source .venv/bin/activate
+   pip install -r requirements.txt
