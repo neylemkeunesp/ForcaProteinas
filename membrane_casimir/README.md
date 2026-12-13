@@ -135,3 +135,11 @@ python scripts/f6d_decomposition.py 512 2 3 4 6 8 12 && python scripts/f6d_ell.p
   quando ξ → ∞.
 - Com a cauda removida, c₁ = −0,1 ± 1,2 (dispersão entre r = 3…8 e ξ = 16…64; extremos −1,8 e +1,9). É compatível
   com zero, e a correção ao coeficiente 6 é |c₁|ε ≲ 2ε.
+
+**F10 – teoria contínua do módulo de inclinação** (`scripts/f10_continuum.py`, `results/f10_continuum.*`, `oneloop.tilt_decomposition`)
+- Campo médio: f = A/r + B K₁(r/ξ). A membrana se co-inclina com o disco até ξ, com K_G ≈ 4πκ/Λ e
+  Λ = ln(2ξ/a) − γ_E. O contínuo exato reproduz a rede a 1–3 %.
+- Decomposição exata γ_disco = P1 (autoenergia − ρ) + P2 (borda, inclinação livre) + P3 (modo mole, ψψᵀ/K_G).
+  P1 é ~constante, P2 converge devagar e P3 carrega a corrida em 1/Λ, tendendo a ≈ 2,5 igual para r = 4 e 6.
+- γ_disco(∞) − γ_par ≈ 0,6 nos dois raios (≈ P3∞/4). Com γ_loc = P1∞ + P2∞ + ¾P3∞, o par é reproduzido a 1 %.
+  O fator ¾ é empírico.

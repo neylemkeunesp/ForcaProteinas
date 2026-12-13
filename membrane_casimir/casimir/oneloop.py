@@ -361,3 +361,47 @@ def rho_selfenergy(ol):
     c0 = ol.uniform_cov()
     g = _wick_grad({k: c0[k] for k in OneLoop.PAIRS + tuple((b, a) for a, b in OneLoop.PAIRS)}, ol.s4)
     return 0.5 * ol.kappa * ol.lat.A_cell / ol.kBT * g["gx", "gx"]
+
+
+def tilt_decomposition(ol, radius, rho, chunk=16384):
+    """Decompõe γ_disco (inclinação imposta n = x̂) usando C_fixa = C_livre − Σ_α ψ_α ψ_αᵀ Var(n_α):
+       P1 = autoenergia − tensão  (c₀: δκ_ef ∫(∇²ψ)², não local, ~ ln(ξ)/Λ)
+       P2 = parte de borda com o disco de inclinação livre (δc_livre, localizada)
+       P3 = modo mole: −Var(n) Σ_α mq(ψ_x, Dψ_α Dψ_α)  (~ −6 H₄(ψ)/K_G + mistos, O(1) + O(1/Λ))
+       ψ_α = campo médio por unidade de inclinação α. Retorna também γ = P1+P2+P3 (deve igualar single_disc_tilt)."""
+    lat = ol.lat
+    pref = 0.5 * ol.kappa * lat.A_cell / ol.kBT
+    c0 = ol.uniform_cov(); c0f = {k: c0[k] for k in [p for p in OneLoop.PAIRS] + [(b, a) for a, b in OneLoop.PAIRS]}
+    # médias ψ_x, ψ_y com inclinação fixa
+    ol.prepare(radius, bc="tilt_fixed")
+    cf = sla.cho_factor(ol.S11)
+    psi = {}
+    for ax, col in (("x", 2), ("y", 3)):
+        v = sla.cho_solve(cf, ol.Q.T @ ol.d[:, col])
+        psi[ax] = {a: ol.W1[a] @ v for a in FUNCS}
+        if ax == "x":
+            KG = float((ol.Q.T @ ol.d[:, 2]) @ v) / ol.kBT
+    # covariância com inclinação livre (só deformações fixas)
+    ol.prepare(radius, bc="free")
+    Sinv = sla.cho_solve(sla.cho_factor(ol.S11), np.eye(ol.S11.shape[0]))
+    dcf = {}
+    for a, b in OneLoop.PAIRS:
+        res = np.empty(lat.N)
+        for i0 in range(0, lat.N, chunk):
+            sl = slice(i0, min(i0 + chunk, lat.N))
+            res[sl] = -np.einsum("ik,ik->i", ol.W1[a][sl] @ Sinv, ol.W1[b][sl])
+        dcf[a, b] = res; dcf[b, a] = res
+    m = psi["x"]
+    P1 = pref * mean_quadratic(m, c0f, ol.s4).sum() - rho * (m["gx"] ** 2 + m["gy"] ** 2).sum()
+    P2 = pref * mean_quadratic(m, dcf, ol.s4).sum()
+    soft = {}
+    for a in FUNCS:
+        for b in FUNCS:
+            soft[a, b] = -(psi["x"][a] * psi["x"][b] + psi["y"][a] * psi["y"][b]) / KG
+    P3 = pref * mean_quadratic(m, soft, ol.s4).sum()
+    # H₄ clássico do campo ψ_x (para a estimativa −6H₄/K_G)
+    f4 = (0.5 * m["a"] ** 2 * (m["gx"] ** 2 + m["gy"] ** 2) + (m["tx"] * m["gx"] + m["ty"] * m["gy"]) *
+          (m["gx"] ** 2 + m["gy"] ** 2) - ol.s4 * (m["gx"] ** 2 + m["gy"] ** 2) ** 2)
+    return dict(P1=float(P1), P2=float(P2), P3=float(P3), gamma=float(P1 + P2 + P3), K_G=KG,
+                H4psi=float(pref * f4.sum()), grad2psi=float((m["gx"] ** 2 + m["gy"] ** 2).sum() * lat.A_cell),
+                lap2psi=float((m["a"] ** 2).sum() * lat.A_cell))

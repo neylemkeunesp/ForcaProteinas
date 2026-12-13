@@ -303,6 +303,47 @@ $|c_1|\epsilon\lesssim2\epsilon$, menor que 10\% para $\epsilon\lesssim0{,}05$.
 normalizados pelo ajuste com $\sigma=0$ (esquerda); $c_1$ com a cauda removida (direita).}\label{fig:f9}
 \end{figure}
 
+\section{Teoria contínua do módulo de inclinação induzido (F10)}
+\paragraph{Campo médio.} Com tensão $\sigma=\kappa/\xi^2$, o disco de raio $a$ com inclinação $\mathbf n$ impõe
+$\mu=\mathbf n\cdot\hat{\mathbf r}\,f(r)$, com $f=A/r+B\,K_1(r/\xi)$, $f(a)=a$ e $f'(a)=1$. Para $a\ll r\ll\xi$,
+\begin{equation}
+f(r)\simeq r\Big[1-\frac{\ln(r/a)}{\Lambda}\Big]+\frac{u}{r},\qquad \Lambda=\ln\frac{2\xi}{a}-\gamma_E ,
+\end{equation}
+ou seja, a membrana se co-inclina com o disco até $\xi$, com uma inclinação que decai só logaritmicamente. A
+energia é $\tfrac12K_G|\mathbf n|^2$ com $K_G\simeq4\pi\kappa/\Lambda$: a inclinação é um modo marginal. O $K_G$
+contínuo exato reproduz a rede a 1--3\% para $r=3\dots8$ e $\xi=16\dots128$ (figura~\ref{fig:f10}). Na coroa
+engastada vale o mesmo, com $\Lambda\simeq\ln(\rho_{out}/a)-1$.
+
+\paragraph{Decomposição exata.} Com $C_{\text{fixa}}=C_{\text{livre}}-\sum_\alpha\psi_\alpha\psi_\alpha^T/K_G$,
+em que $\psi_\alpha$ é o campo médio por unidade de inclinação,
+\begin{equation}
+\gamma_{\text{disco}}=P_1+P_2+P_3 ,
+\end{equation}
+com $P_1$ a autoenergia menos a tensão (termo de $\delta\kappa$), $P_2$ a parte de borda com inclinação livre
+(localizada) e $P_3$ o termo do modo mole (contração com $\psi\psi^T/K_G$, da ordem de $-6H_4(\psi)/K_G$). A
+identidade foi verificada numericamente até o último algarismo. Como funções de $1/\Lambda$:
+\begin{itemize}
+\item $P_1\approx-1{,}9$ (r = 4) e $-2{,}2$ (r = 6), quase constante;
+\item $P_2$ converge devagar (r = 4: de 3,80 a 3,95; extrapolado, 4,06);
+\item $P_3$ carrega a corrida (r = 4: de 1,73 a 2,16) e extrapola para $P_3^\infty\approx2{,}5$, \emph{o mesmo para
+$r=4$ e 6}.
+\end{itemize}
+As correções vão como $1/\Lambda=1/\ln(\xi/a)$, o que explica a convergência lenta. Para precisão $10^{-3}$ por
+força bruta seria preciso $\xi\sim e^{1000}a$; o caminho correto é a extrapolação em $1/\Lambda$.
+
+\paragraph{Relação com o par.} A extrapolação dá $\gamma_{\text{disco}}^\infty=4{,}83$ (r = 4) e 8,41 (r = 6),
+contra 4,19--4,24 e 7,76 que zeram a cauda no par. A diferença, $\approx0{,}6$, é a mesma nos dois raios e próxima
+de $P_3^\infty/4$. Com $\gamma_{\text{loc}}=P_1^\infty+P_2^\infty+\tfrac34P_3^\infty$, o disco isolado reproduz o
+par a 1\% (4,19 e 7,78). Interpretação provisória: a inclinação imposta e a inclinação flutuante pesam de forma
+diferente a autointeração quártica do modo mole, por uma constante universal. O fator $3/4$ é empírico (dois
+raios) e ainda precisa de derivação.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{f10_continuum.png}
+\caption{F10: $K_G$ da rede, contínuo exato e $4\pi\kappa/\Lambda$ (esquerda); $P_1$, $P_2$, $P_3$ e
+$\gamma_{\text{disco}}$ contra $1/\Lambda$, com extrapolações e o $\gamma$ do par (estrelas) (direita).}\label{fig:f10}
+\end{figure}
+
 \section{Conclusões}
 \begin{enumerate}
 \item O motor de Green reproduz $C=6{,}0\pm0{,}1$ e mostra que a calibração do raio efetivo
@@ -316,8 +357,8 @@ ajuste, ele remove 95--99\% da cauda. A coroa engastada mostra que $\gamma$ corr
 Com tensão, o $\gamma$ que zera a cauda no par é local (independente de $\xi$), e o $c_1$ restante é
 $-0{,}1\pm1{,}2$: a correção não linear ao coeficiente 6 é pequena, $|c_1|\epsilon\lesssim2\epsilon$.
 \end{enumerate}
-\paragraph{Próximos passos.} (i) teoria contínua do módulo de inclinação induzido,
-que explique por que o disco isolado converge lentamente em $\xi$; (ii) teoria
+\paragraph{Próximos passos.} (i) derivar o fator $3/4$ entre inclinação imposta
+e flutuante (e testá-lo em mais raios); (ii) teoria
 contínua da tensão de linha gerada no UV; (iii) comparação com a medida invariante do gauge de Monge
 \cite{CLNP94}; (iv) MC além de um laço, com o gaussiano como variável de controle.
 
