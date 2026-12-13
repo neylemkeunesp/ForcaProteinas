@@ -283,6 +283,26 @@ tenha módulo de inclinação ajustado para cancelá-la.
 (esquerda); $\gamma$ contra a rigidez gaussiana da inclinação $K_G$ (direita).}\label{fig:f8}
 \end{figure}
 
+\section{Tensão como regulador físico (F9)}
+Incluímos uma tensão $\sigma=\kappa/\xi^2$: no gaussiano, no termo quártico $-\tfrac{\sigma}{8}|\nabla h|^4$ que
+vem de $\sigma\sqrt g$, e na autoenergia. A implementação foi validada contra amostragem com $\sigma=0{,}2$. O
+gaussiano reproduz $-6a^4/R^4$ para $R\ll\xi$ e corta em $R\sim\xi$.
+
+\paragraph{Resultados.} (i) O $\gamma$ do disco isolado continua correndo com $\xi$: para $r=4$, vale 3,50; 3,83;
+4,08 e 4,19 com $\xi=16$, 32, 64 e 128. (ii) O $\gamma$ que anula a cauda $R^{-2}$ no par praticamente não depende
+de $\xi$: 4,19; 4,23 e 4,24 com $\xi=16$, 32 e 64, contra 4,28 com $\sigma=0$ (figura~\ref{fig:f9}). O módulo de
+inclinação que entra na interação é, portanto, local. A construção com inclinação imposta ao disco isolado contém
+uma parte infravermelha (o campo médio se estende até $\xi$) e só o atinge para $\xi\to\infty$. (iii) Com a cauda
+removida, o coeficiente $R^{-4}$ restante dá $c_1=-0{,}1\pm1{,}2$ (dispersão entre $r=3\dots8$ e $\xi=16\dots64$,
+com extremos $-1{,}8$ e $+1{,}9$). O valor é compatível com zero: a correção não linear ao coeficiente universal é
+$|c_1|\epsilon\lesssim2\epsilon$, menor que 10\% para $\epsilon\lesssim0{,}05$.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{f9_tension.png}
+\caption{F9: $\gamma$ do disco isolado em função de $\xi$ (círculos) e $\gamma$ que zera a cauda no par (quadrados),
+normalizados pelo ajuste com $\sigma=0$ (esquerda); $c_1$ com a cauda removida (direita).}\label{fig:f9}
+\end{figure}
+
 \section{Conclusões}
 \begin{enumerate}
 \item O motor de Green reproduz $C=6{,}0\pm0{,}1$ e mostra que a calibração do raio efetivo
@@ -293,14 +313,15 @@ tem variância extensiva: a estratégia correta é diferencial (motor exato mais
 \item A um laço, a não linearidade de Helfrich gera apenas renormalizações locais (tensão de bulk e termo de borda)
 em $R^{-2}$. O termo de borda é o módulo de inclinação induzido da inclusão. Fixado pelo disco isolado, sem
 ajuste, ele remove 95--99\% da cauda. A coroa engastada mostra que $\gamma$ corre com a escala infravermelha, sem patamar local.
-$c_1$ só existe como $c_1(\mu)$, numa escala de referência, e a escala física é o comprimento de tensão $\xi$.
+Com tensão, o $\gamma$ que zera a cauda no par é local (independente de $\xi$), e o $c_1$ restante é
+$-0{,}1\pm1{,}2$: a correção não linear ao coeficiente 6 é pequena, $|c_1|\epsilon\lesssim2\epsilon$.
 \end{enumerate}
-\paragraph{Próximos passos.} (i) tensão pequena $\sigma$ como regulador físico e $V(R;\xi)$ a um laço para
-$a\ll R\ll\xi$, com a equação de fluxo de $\gamma$; (ii) teoria
+\paragraph{Próximos passos.} (i) teoria contínua do módulo de inclinação induzido,
+que explique por que o disco isolado converge lentamente em $\xi$; (ii) teoria
 contínua da tensão de linha gerada no UV; (iii) comparação com a medida invariante do gauge de Monge
 \cite{CLNP94}; (iv) MC além de um laço, com o gaussiano como variável de controle.
 
-\paragraph{Código.} \texttt{github.com/neylemkeunesp/ForcaProteinas} (pacote \texttt{casimir}, 27 testes; cada
+\paragraph{Código.} \texttt{github.com/neylemkeunesp/ForcaProteinas} (pacote \texttt{casimir}, 28 testes; cada
 figura tem um script em \texttt{membrane\_casimir/scripts}).
 
 \begin{thebibliography}{99}

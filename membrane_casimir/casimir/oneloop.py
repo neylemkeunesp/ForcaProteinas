@@ -42,11 +42,13 @@ def symbols(lat):
 
 
 class OneLoop:
-    def __init__(self, lat, kappa=1.0, kBT=1.0):
+    def __init__(self, lat, kappa=1.0, kBT=1.0, sigma=0.0):
         self.lat = lat
-        self.kappa, self.kBT = kappa, kBT
+        self.kappa, self.kBT, self.sigma = kappa, kBT, sigma
+        self.s4 = sigma / (4 * kappa)                # termo de tensão: −(σ/8)|∇h|⁴ = (κ/2)·(−s4)|∇h|⁴
         L = lat.L
-        w = kappa * lat.A_cell * laplacian_eigenvalues(L, lat.a0) ** 2
+        lam = laplacian_eigenvalues(L, lat.a0)
+        w = lat.A_cell * (kappa * lam**2 - sigma * lam)
         w[0, 0] = np.inf
         self.Ghat = kBT / w                          # autovalores de G (real, par)
         self.sym = symbols(lat)
@@ -117,13 +119,17 @@ class OneLoop:
         return {(a, b): -np.einsum("ik,ki->i", Y[a], Z[b]) for a in FUNCS for b in FUNCS}
 
     @staticmethod
-    def wick(c):
-        """Densidade por sítio de ⟨½ a²|g|² + (t·g)|g|²⟩ e de ⟨|g|²⟩, dadas as covariâncias c[(x,y)]."""
+    def wick(c, s4=0.0):
+        """Densidade por sítio de ⟨½ a²|g|² + (t·g)|g|² − s4 |g|⁴⟩ e de ⟨|g|²⟩, dadas as covariâncias c[(x,y)].
+        s4 = σ/(4κ) vem da expansão de σ√g até quarta ordem."""
         gg = c["gx", "gx"] + c["gy", "gy"]
         T1 = 0.5 * (c["a", "a"] * gg + 2 * (c["a", "gx"] ** 2 + c["a", "gy"] ** 2))
         tg = c["tx", "gx"] + c["ty", "gy"]
         T2 = tg * gg + 2 * sum(c[t, g1] * c[g2, g1b] for t, g2 in (("tx", "gx"), ("ty", "gy"))
                                for g1, g1b in (("gx", "gx"), ("gy", "gy")))
+        if s4:
+            cxx, cyy, cxy = c["gx", "gx"], c["gy", "gy"], c["gx", "gy"]
+            T1 = T1 - s4 * (3 * cxx**2 + 3 * cyy**2 + 2 * (cxx * cyy + 2 * cxy**2))
         return T1 + T2, gg
 
     PAIRS = (("a", "a"), ("a", "gx"), ("a", "gy"), ("gx", "gx"), ("gy", "gy"), ("gx", "gy"),
@@ -156,7 +162,7 @@ class OneLoop:
         c0 = self.uniform_cov()
         dc = self.correction_cov_chunked(s, direction)
         c = {k: c0[k] + dc[k] for k in dc}
-        dens, gg = self.wick(c)
+        dens, gg = self.wick(c, self.s4)
         H4 = 0.5 * self.kappa * self.lat.A_cell * dens.sum() / self.kBT
         self.last_gg_density = gg                     # ⟨|∇h_i|²⟩_R por sítio (para contratermos de borda)
         return H4, gg.sum()
@@ -170,17 +176,17 @@ class OneLoop:
         return g[0] + g[(si % L) * L + (sj % L)]
 
 
-def h4_direct(lat, h, kappa=1.0):
+def h4_direct(lat, h, kappa=1.0, sigma=0.0):
     """H_4 discreto avaliado numa configuração h (para validação por amostragem)."""
     sym = symbols(lat)
     hk = np.fft.fft2(h.reshape(lat.L, lat.L))
     f = {a: np.fft.ifft2(sym[a] * hk).real for a in FUNCS}
     gg = f["gx"] ** 2 + f["gy"] ** 2
-    dens = 0.5 * f["a"] ** 2 * gg + (f["tx"] * f["gx"] + f["ty"] * f["gy"]) * gg
+    dens = 0.5 * f["a"] ** 2 * gg + (f["tx"] * f["gx"] + f["ty"] * f["gy"]) * gg - sigma / (4 * kappa) * gg**2
     return 0.5 * kappa * lat.A_cell * dens.sum(), gg.sum()
 
 
-def _wick_grad(c0):
+def _wick_grad(c0, s4=0.0):
     """∂f/∂c em c0 para a densidade f = wick(c)[0] (f é quadrática em c: diferença central exata)."""
     keys = list(c0)
     base = {k: np.float64(v) for k, v in c0.items()}
@@ -191,7 +197,7 @@ def _wick_grad(c0):
         # mantém a simetria c[a,b] = c[b,a]
         if (k[1], k[0]) in cp and k[1] != k[0]:
             cp[k[1], k[0]] = cp[k]; cm[k[1], k[0]] = cm[k]
-        grad[k] = 0.5 * (OneLoop.wick(cp)[0] - OneLoop.wick(cm)[0])
+        grad[k] = 0.5 * (OneLoop.wick(cp, s4)[0] - OneLoop.wick(cm, s4)[0])
     return grad
 
 
@@ -205,11 +211,11 @@ def decompose(ol, s, ell=3.0, direction="e1", extra_ells=()):
     c0 = ol.uniform_cov()
     dc = ol.correction_cov_chunked(s, direction)
     c = {k: c0[k] + dc[k] for k in dc}
-    f_full, gg = OneLoop.wick(c)
-    f0 = OneLoop.wick(c0)[0]
+    f_full, gg = OneLoop.wick(c, ol.s4)
+    f0 = OneLoop.wick(c0, ol.s4)[0]
     pairs = [k for k in dc if k[0] <= k[1]] if False else list(dc)
     # gradiente: soma sobre chaves ordenadas (a,b) e (b,a) separadamente, como em wick()
-    g = _wick_grad({k: c0[k] for k in dc})
+    g = _wick_grad({k: c0[k] for k in dc}, ol.s4)
     lin = sum(g[k] * dc[k] for k in dc if (k[1], k[0]) == k or k <= (k[1], k[0]))
     quad = f_full - f0 - lin
     pref = 0.5 * ol.kappa * lat.A_cell / ol.kBT
@@ -236,10 +242,12 @@ MONOMIALS = ((0.5, ("a", "a", "gx", "gx")), (0.5, ("a", "a", "gy", "gy")),
 _PAIRINGS = ((0, 1, 2, 3), (0, 2, 1, 3), (0, 3, 1, 2), (1, 2, 0, 3), (1, 3, 0, 2), (2, 3, 0, 1))
 
 
-def mean_quadratic(m, c):
+def mean_quadratic(m, c, s4=0.0):
     """Parte de ⟨f(m+φ)⟩ quadrática na média m (por sítio): Σ_monômios Σ_pares m_p m_q C_rs."""
     out = 0.0
-    for coef, u in MONOMIALS:
+    mons = MONOMIALS + ((-s4, ("gx", "gx", "gx", "gx")), (-2 * s4, ("gx", "gx", "gy", "gy")),
+                        (-s4, ("gy", "gy", "gy", "gy"))) if s4 else MONOMIALS
+    for coef, u in mons:
         for p, q, r, s in _PAIRINGS:
             out = out + coef * m[u[p]] * m[u[q]] * c[u[r], u[s]]
     return out
@@ -272,8 +280,8 @@ def single_disc_tilt(ol, radius, rho, chunk=16384):
     c = {k: c0[k] + dc[k] for k in dc}
     c0f = {k: c0[k] for k in dc}
     pref = 0.5 * ol.kappa * lat.A_cell / ol.kBT
-    q0 = mean_quadratic(m, c0f)
-    q1 = mean_quadratic(m, c)
+    q0 = mean_quadratic(m, c0f, ol.s4)
+    q1 = mean_quadratic(m, c, ol.s4)
     gg_m = m["gx"] ** 2 + m["gy"] ** 2
     # campo médio: μ = G Q S⁻¹ Qᵀ x  -> energia gaussiana ½ μᵀ M μ = ½ xᵀQ S⁻¹ Qᵀx · k_BT (S = QᵀGQ, G = k_BT M⁺)
     KG = float((Q.T @ d[:, 2]) @ v) / ol.kBT
@@ -338,11 +346,18 @@ def tilt_in_annulus(ol, radius, rho_out=None, width=2.5, rho=0.0, chunk=8192):
     del W
     c = {k: c0[k] + dc[k] for k in dc}
     pref = 0.5 * ol.kappa * lat.A_cell / ol.kBT
-    q0 = pref * mean_quadratic(m, {k: c0[k] for k in dc}) - rho * (m["gx"] ** 2 + m["gy"] ** 2)
-    q1 = pref * mean_quadratic(m, c) - pref * mean_quadratic(m, {k: c0[k] for k in dc})
+    q0 = pref * mean_quadratic(m, {k: c0[k] for k in dc}, ol.s4) - rho * (m["gx"] ** 2 + m["gy"] ** 2)
+    q1 = pref * mean_quadratic(m, c, ol.s4) - pref * mean_quadratic(m, {k: c0[k] for k in dc}, ol.s4)
     dist = np.linalg.norm(lat.min_image(np.zeros(2)), axis=1)
     edges = np.arange(0, (rho_out or L / 2) + width + 3, 1.0)
     prof = np.histogram(dist, edges, weights=q0 + q1)[0]
     return dict(gamma=float((q0 + q1).sum()), gamma_bulk=float(q0.sum()), gamma_edge=float(q1.sum()),
                 K_G=float(vals @ v) / ol.kBT, n_constr=int(m_tot), radial_edges=edges.tolist(),
                 radial_density=prof.tolist())
+
+
+def rho_selfenergy(ol):
+    """Tensão induzida pela autoenergia: coeficiente de Σ|∇h|² em H_ef,2 = pref Σ ∂f/∂c(c0)·uu."""
+    c0 = ol.uniform_cov()
+    g = _wick_grad({k: c0[k] for k in OneLoop.PAIRS + tuple((b, a) for a, b in OneLoop.PAIRS)}, ol.s4)
+    return 0.5 * ol.kappa * ol.lat.A_cell / ol.kBT * g["gx", "gx"]

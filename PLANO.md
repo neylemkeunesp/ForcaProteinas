@@ -28,6 +28,7 @@ Interpretação provisória: o código reproduz o valor contínuo $\mathcal C=6$
 - F6d (13/12): σ = ρ da autoenergia fica confirmado sem ajuste. A cauda R⁻² restante está inteiramente localizada na borda dos discos, ou seja, a interação renormalizada não tem R⁻². c₁ depende do esquema: é preciso uma condição física para o módulo de inclinação/tensão de linha da inclusão.
 - F7 (13/12): γ fixado pelo disco isolado (módulo de inclinação renormalizado nulo), sem ajuste: concorda com o ajuste no par a 2–14% e remove 95–99% da cauda R⁻². c₁ continua indeterminado por causa da deriva IR de γ (campo ~ r ln r). Próximo: definição de γ imune ao IR (disco numa coroa com borda externa fixa).
 - F8 (13/12): coroa engastada (independente de L). γ(ρ_out) corre sem patamar e colapsa com o caso periódico (ρ_out≈L/2); o γ do par corresponde à escala IR ~ caixa. c₁ só existe como c₁(μ). Próximo natural: tensão σ pequena como regulador físico, V(R;ξ) para a≪R≪ξ e fluxo de γ.
+- F9 (13/12): σ = 1/ξ² no motor a um laço. γ do disco isolado ainda corre com ξ, mas o γ que zera a cauda no par é ~independente de ξ (local). Com a cauda removida, c₁ = −0,1 ± 1,2 (r=3–8, ξ=16–64), compatível com zero: |c₁|ε ≲ 2ε.
 
 ## 1. Objetivos
 

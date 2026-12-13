@@ -125,3 +125,13 @@ python scripts/f6d_decomposition.py 512 2 3 4 6 8 12 && python scripts/f6d_ell.p
   periódicos (ρ_out ≈ L/2) continuam a mesma curva. As extrapolações divergem até 2×.
 - Conclusão: o módulo de inclinação induzido corre com a escala IR, por causa dos modos de inclinação marginais da
   membrana sem tensão. c₁ só existe como c₁(μ). A escala física é ξ = √(κ/σ).
+
+**F9 – tensão σ = κ/ξ² como regulador físico** (`scripts/f9_*.py`, `results/f9_*.json`, `results/f9_tension.png`)
+- `OneLoop(lat, sigma=σ)`: inclui σ no gaussiano, o termo quártico −σ|∇h|⁴/8 e a autoenergia
+  (`rho_selfenergy`). Validado contra amostragem com σ = 0,2. O gaussiano reproduz −6a⁴/R⁴ para R ≪ ξ.
+- γ do disco isolado ainda corre com ξ: r = 4 dá 3,50; 3,83; 4,08; 4,19 para ξ = 16, 32, 64, 128.
+- O γ que zera a cauda R⁻² no par praticamente não depende de ξ (r = 4: 4,19; 4,23; 4,24, contra 4,28 com σ = 0).
+  O módulo de inclinação que entra na interação é, portanto, local. A construção com o disco isolado só o atinge
+  quando ξ → ∞.
+- Com a cauda removida, c₁ = −0,1 ± 1,2 (dispersão entre r = 3…8 e ξ = 16…64; extremos −1,8 e +1,9). É compatível
+  com zero, e a correção ao coeficiente 6 é |c₁|ε ≲ 2ε.
