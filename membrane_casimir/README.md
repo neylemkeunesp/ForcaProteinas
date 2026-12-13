@@ -24,6 +24,7 @@ python scripts/f4_mc_validation.py        # ~10 min
 python scripts/f6a_oneloop.py             # ~3 min
 python scripts/f6b_continuum_limit.py 512 2 3 4 5 6 8 10 12 && python scripts/f6b_plot.py   # ~8 min, ~6 GB RAM
 python scripts/f6c_counterterms.py        # segundos (lê f6b_L512.json)
+python scripts/f6d_decomposition.py 512 2 3 4 6 8 12 && python scripts/f6d_ell.py 512 4 8 && python scripts/f6d_scheme.py   # ~10 min
 ```
 
 ## Resultados (12/12/2026)
@@ -94,3 +95,15 @@ python scripts/f6c_counterterms.py        # segundos (lê f6b_L512.json)
   física de longo alcance. Falta coerência: o σ_t ajustado é cerca de 2× a tensão induzida da autoenergia (−0,032).
 - O termo R⁻⁴ (c₁) ainda não sai com confiança: ele é da ordem do resíduo do ajuste nestes R. Para isso é preciso fixar
   σ e γ por condições de renormalização independentes (membrana livre e disco isolado), e não por ajuste.
+
+**F6d – contratermos fixados sem ajuste** (`results/f6d_*.json`, `results/f6d_decomposition.png`)
+- Decomposição exata ⟨H₄⟩_R = Lin + Quad, em que Lin = Σ∇f(c₀)·δc (autoenergia) e Quad = Σf₂(δc).
+- **Tensão de bulk fixada:** Lin − ρΣ⟨|∇h|²⟩, com ρ = −0,032 da autoenergia e sem ajuste, não tem cauda R⁻²
+  (Â → 0 para todos os r). A discrepância de 2× da F6c vinha de o ajuste misturar bulk e borda.
+- **Toda a cauda R⁻² restante está presa à borda:** a parte de Quad fora de uma faixa de largura ℓ em volta dos discos
+  vai a zero quando ℓ cresce (Â_longe = 0,052 → 0,001 de ℓ = 1 a 24, r = 4). Trata-se de um contratermo de borda, e
+  a interação renormalizada não tem termo de longo alcance R⁻².
+- **c₁ não fica determinado:** com um contratermo de borda γ_r Σ⟨|n|²⟩ por raio, os ajustes fecham (< 0,4 %), mas o
+  coeficiente R⁻⁴ restante oscila (c₁ = 5,3; 0,2; −3,1; −3,6; −2,8; 1,3 para r = 2…12) e γ_r por perímetro cresce
+  com a. A parte R⁻⁴ se mistura com a parte subdominante do operador de borda: c₁ depende do esquema e só fica
+  definido com uma condição física para a inclusão (módulo de inclinação / tensão de linha renormalizados).

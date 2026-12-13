@@ -178,3 +178,49 @@ def h4_direct(lat, h, kappa=1.0):
     gg = f["gx"] ** 2 + f["gy"] ** 2
     dens = 0.5 * f["a"] ** 2 * gg + (f["tx"] * f["gx"] + f["ty"] * f["gy"]) * gg
     return 0.5 * kappa * lat.A_cell * dens.sum(), gg.sum()
+
+
+def _wick_grad(c0):
+    """∂f/∂c em c0 para a densidade f = wick(c)[0] (f é quadrática em c: diferença central exata)."""
+    keys = list(c0)
+    base = {k: np.float64(v) for k, v in c0.items()}
+    grad = {}
+    for k in keys:
+        cp = dict(base); cm = dict(base)
+        cp[k] = base[k] + 1.0; cm[k] = base[k] - 1.0
+        # mantém a simetria c[a,b] = c[b,a]
+        if (k[1], k[0]) in cp and k[1] != k[0]:
+            cp[k[1], k[0]] = cp[k]; cm[k[1], k[0]] = cm[k]
+        grad[k] = 0.5 * (OneLoop.wick(cp)[0] - OneLoop.wick(cm)[0])
+    return grad
+
+
+def decompose(ol, s, ell=3.0, direction="e1", extra_ells=()):
+    """Decompõe ⟨H₄⟩_R − (termo uniforme) = Lin + Quad, com
+         Lin  = Σ_i ∇f(c0)·δc(i)      (= ⟨H₂,ef⟩_R: autoenergia da membrana livre, tensão ρ incluída)
+         Quad = Σ_i f₂(δc(i))          (quadrático em δc: auto-interação de cada disco + interferência)
+       e Quad dividido em 'borda' (sítios a distância ≤ r + ell de algum centro) e 'longe'.
+       Retorna dict em unidades de k_BT, mais Σ⟨|∇h|²⟩ e ⟨|n|²⟩ dos discos."""
+    lat, L = ol.lat, ol.lat.L
+    c0 = ol.uniform_cov()
+    dc = ol.correction_cov_chunked(s, direction)
+    c = {k: c0[k] + dc[k] for k in dc}
+    f_full, gg = OneLoop.wick(c)
+    f0 = OneLoop.wick(c0)[0]
+    pairs = [k for k in dc if k[0] <= k[1]] if False else list(dc)
+    # gradiente: soma sobre chaves ordenadas (a,b) e (b,a) separadamente, como em wick()
+    g = _wick_grad({k: c0[k] for k in dc})
+    lin = sum(g[k] * dc[k] for k in dc if (k[1], k[0]) == k or k <= (k[1], k[0]))
+    quad = f_full - f0 - lin
+    pref = 0.5 * ol.kappa * lat.A_cell / ol.kBT
+    si, sj = (s, 0) if direction == "e1" else (s, s)
+    r = float(np.max(np.hypot(ol.d[:, 2], ol.d[:, 3])))
+    d1 = np.linalg.norm(lat.min_image(np.zeros(2)), axis=1)
+    d2 = np.linalg.norm(lat.min_image(si * lat.e1 + sj * lat.e2), axis=1)
+    edge = (d1 <= r + ell) | (d2 <= r + ell)
+    ol.last_gg_density = gg
+    out = dict(lin=pref * lin.sum(), quad_edge=pref * quad[edge].sum(), quad_far=pref * quad[~edge].sum(),
+               total=pref * (f_full - f0).sum(), gg=gg.sum(), tilt=ol.tilt_variance(s, direction))
+    for e in extra_ells:   # parte "longe" para outras larguras de borda
+        out[f"quad_far_ell{e:g}"] = pref * quad[(d1 > r + e) & (d2 > r + e)].sum()
+    return out

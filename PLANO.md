@@ -25,6 +25,7 @@ Interpretação provisória: o código reproduz o valor contínuo $\mathcal C=6$
 - F6a (13/12): um laço exato via Wick implementado e validado (reproduz Peliti–Leibler). A correção O(ε) tem cauda R⁻² ∝ a⁴ (tipo tensão), que não some com o contratermo de tensão da autoenergia. Em aberto: prescrição de tensão nula e limite contínuo r/a₀ → ∞.
 - F6b (13/12): r até 12. Resíduo Â ∝ (a₀/a)^0,46, monotonicamente decrescente; um R⁻² universal (A ∝ a²) está excluído, mas não dá para afirmar que o resíduo some (interceptos 0,05–0,07). Hipótese: contratermos localizados na borda dos discos (tensão de linha gerada no UV).
 - F6c (13/12): confirmada. Tensão de bulk + tensão de linha de inclinação, com constantes universais, explicam a cauda R⁻² com 2 % rms em 8 raios. Pendências: σ_t ajustado é cerca de 2× o da autoenergia; c₁ exige fixar σ e γ por condições de renormalização independentes.
+- F6d (13/12): σ = ρ da autoenergia fica confirmado sem ajuste. A cauda R⁻² restante está inteiramente localizada na borda dos discos, ou seja, a interação renormalizada não tem R⁻². c₁ depende do esquema: é preciso uma condição física para o módulo de inclinação/tensão de linha da inclusão.
 
 ## 1. Objetivos
 
