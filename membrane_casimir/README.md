@@ -143,3 +143,10 @@ python scripts/f6d_decomposition.py 512 2 3 4 6 8 12 && python scripts/f6d_ell.p
   P1 é ~constante, P2 converge devagar e P3 carrega a corrida em 1/Λ, tendendo a ≈ 2,5 igual para r = 4 e 6.
 - γ_disco(∞) − γ_par ≈ 0,6 nos dois raios (≈ P3∞/4). Com γ_loc = P1∞ + P2∞ + ¾P3∞, o par é reproduzido a 1 %.
   O fator ¾ é empírico.
+
+**F11 – origem do fator ¾** (`scripts/f11_soft_split.py`, `results/f11_soft_split.json`, `oneloop.pair_soft_split`)
+- P3∞ é universal: 2,55; 2,55; 2,52; 2,48 para r = 3, 4, 6, 8. γ_disco(∞) − γ_par = 0,70; 0,62; 0,64 (r = 3, 4, 6),
+  contra P3∞/4 ≈ 0,63. Em r = 8 o resultado é inconclusivo, porque com ξ = 32 o par ainda não está no regime assintótico.
+- O argumento combinatório (o par só muda a variância das inclinações) dá fator 1. A decomposição exata no par,
+  C_livre = C_fixa + S, tem partes ~20× γ que se cancelam, porque as regiões co-inclinadas se sobrepõem. O ¾ é
+  efetivo e falta o problema contínuo de dois centros.

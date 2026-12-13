@@ -405,3 +405,58 @@ def tilt_decomposition(ol, radius, rho, chunk=16384):
     return dict(P1=float(P1), P2=float(P2), P3=float(P3), gamma=float(P1 + P2 + P3), K_G=KG,
                 H4psi=float(pref * f4.sum()), grad2psi=float((m["gx"] ** 2 + m["gy"] ** 2).sum() * lat.A_cell),
                 lap2psi=float((m["a"] ** 2).sum() * lat.A_cell))
+
+
+def _pc(A, B, s4=0.0):
+    """Σ_monômios coef Σ_6 pares A_{u_p u_q} B_{u_r u_s} (por sítio). W(C) = ½ _pc(C, C)."""
+    out = 0.0
+    mons = MONOMIALS + ((-s4, ("gx", "gx", "gx", "gx")), (-2 * s4, ("gx", "gx", "gy", "gy")),
+                        (-s4, ("gy", "gy", "gy", "gy"))) if s4 else MONOMIALS
+    for coef, u in mons:
+        for p, q, r, s in _PAIRINGS:
+            out = out + coef * A[u[p], u[q]] * B[u[r], u[s]]
+    return out
+
+
+def pair_soft_split(ol, radius, s, rho, direction="e1", chunk=16384):
+    """Par com inclinações livres: C_livre = C_fixa + S, S = Σ_kl ψ_k (K⁻¹)_kl ψ_lᵀ (4 modos de inclinação).
+    ⟨H₄⟩ − uniforme = ½pc(C_f,C_f) + pc(S,C_f) + ½pc(S,S) − (uniforme); cada parte com −ρ Σ (componente gg).
+    Retorna os três termos (k_BT), tr K⁻¹ (= Σ⟨|n|²⟩) e a matriz K (rigidez gaussiana das inclinações)."""
+    lat, L = ol.lat, ol.lat.L
+    ol.prepare(radius, bc="tilt_fixed")
+    Q, d, m1 = ol.Q, ol.d, ol.m1
+    si, sj = (s, 0) if direction == "e1" else (s, s)
+    di, dj = ol._didj
+    S12 = Q.T @ ol.g[(di + si).astype(int) % L, (dj + sj).astype(int) % L] @ Q
+    Smat = np.block([[ol.S11, S12], [S12.T, ol.S11]])
+    Sinv = sla.cho_solve(sla.cho_factor(Smat), np.eye(2 * m1))
+    z = np.zeros(m1); qx, qy = Q.T @ d[:, 2], Q.T @ d[:, 3]
+    V = np.column_stack([np.r_[qx, z], np.r_[qy, z], np.r_[z, qx], np.r_[z, qy]])
+    Z = Sinv @ V; K = V.T @ Z; Kinv = np.linalg.inv(K)
+    p, q = lat.ij[:, 0], lat.ij[:, 1]
+    src2 = ((p - si) % L) * L + (q - sj) % L
+    c0 = ol.uniform_cov()
+    keys = [(a, b) for a in FUNCS for b in FUNCS]
+    tot = dict(fixA=0.0, SC0=0.0, SCf=0.0, SS=0.0, gg_fix=0.0, gg_soft=0.0)
+    pref = 0.5 * ol.kappa * lat.A_cell / ol.kBT
+    for i0 in range(0, lat.N, chunk):
+        sl = slice(i0, min(i0 + chunk, lat.N))
+        W = {a: np.hstack([ol.W1[a][sl], ol.W1[a][src2[sl]]]) for a in FUNCS}
+        U = {a: W[a] @ Sinv for a in FUNCS}
+        Psi = {a: W[a] @ Z for a in FUNCS}                      # n_sítios × 4
+        PK = {a: Psi[a] @ Kinv for a in FUNCS}
+        Cf = {(a, b): c0[a, b] - np.einsum("ik,ik->i", U[a], W[b]) for a, b in keys}
+        Sf = {(a, b): np.einsum("ik,ik->i", PK[a], Psi[b]) for a, b in keys}
+        C0 = {k: np.full(sl.stop - sl.start, c0[k]) for k in keys}
+        tot["fixA"] += pref * (0.5 * _pc(Cf, Cf, ol.s4) - 0.5 * _pc(C0, C0, ol.s4)).sum()
+        tot["SC0"] += pref * _pc(Sf, C0, ol.s4).sum()
+        tot["SCf"] += pref * _pc(Sf, Cf, ol.s4).sum()
+        tot["SS"] += pref * _pc(Sf, Sf, ol.s4).sum()
+        tot["gg_fix"] += (Cf["gx", "gx"] + Cf["gy", "gy"] - c0["gx", "gx"] - c0["gy", "gy"]).sum()
+        tot["gg_soft"] += (Sf["gx", "gx"] + Sf["gy", "gy"]).sum()
+    # análogos do disco isolado: B1 ↔ P1 (autoenergia), B2 ↔ P2 (borda, δC_livre), −pc(S,S) ↔ P3, +½pc(S,S) quártico
+    out = dict(A=tot["fixA"] - rho * tot["gg_fix"], B1=tot["SC0"] - rho * tot["gg_soft"],
+               B2=tot["SCf"] - tot["SC0"] + tot["SS"], SS=tot["SS"], trKinv=float(np.trace(Kinv)), K=K.tolist())
+    out["P3like"] = -out["SS"]; out["quartic"] = 0.5 * out["SS"]
+    out["total"] = out["A"] + out["B1"] + out["B2"] - 0.5 * out["SS"]
+    return out

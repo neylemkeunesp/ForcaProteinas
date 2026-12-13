@@ -26,7 +26,9 @@ def KG_continuum(a, xi):
 cases = [(512, 16), (512, 32), (1024, 64), (1024, 128)]
 pair = json.load(open("results/f9_summary.json"))["cases"]
 out = {}
-for r in (4.0, 6.0):
+import sys
+RADII = [float(x) for x in sys.argv[1:]] or [4.0, 6.0]
+for r in RADII:
     rows = []
     for L, xi in cases:
         ol = OneLoop(TriangularLattice(L), sigma=xi**-2.0); rho = rho_selfenergy(ol)
@@ -42,6 +44,10 @@ for r in (4.0, 6.0):
         ext[P] = dict(inf=float(c[1]), slope=float(c[0]))
     gp = [v["gamma_pair"] for v in pair.values() if v["r"] == r]
     out[str(r)] = dict(rows=rows, extrap=ext, gamma_pair=gp)
+try:
+    prev = json.load(open("results/f10_continuum.json")); prev.update(out); out = prev
+except FileNotFoundError:
+    pass
 json.dump(out, open("results/f10_continuum.json", "w"), indent=1)
 
 fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
