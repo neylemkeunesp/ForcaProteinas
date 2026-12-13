@@ -23,6 +23,7 @@ python scripts/f3_pair_potential.py       # ~1 min (L até 4096)
 python scripts/f4_mc_validation.py        # ~10 min
 python scripts/f6a_oneloop.py             # ~3 min
 python scripts/f6b_continuum_limit.py 512 2 3 4 5 6 8 10 12 && python scripts/f6b_plot.py   # ~8 min, ~6 GB RAM
+python scripts/f6c_counterterms.py        # segundos (lê f6b_L512.json)
 ```
 
 ## Resultados (12/12/2026)
@@ -83,3 +84,13 @@ python scripts/f6b_continuum_limit.py 512 2 3 4 5 6 8 10 12 && python scripts/f6
 - Inconclusivo: a lei de potência vai a zero no contínuo, mas ajustes linear e quadrático em a₀/a deixam
   intercepto finito (0,069 e 0,051). Por análise dimensional, um R⁻² universal (sem corte) teria A ∝ a², ou seja,
   Â ∝ (a₀/a)², o que os dados excluem. O resíduo é dominado pelo corte da rede, mas decai devagar com a/a₀.
+
+**F6c – contratermos locais** (`results/f6c_fit.json`, `results/f6c_counterterms.png`)
+- Estrutura de borda: variância da inclinação dos discos, Δ⟨|n₁|²+|n₂|²⟩ ≈ −0,36 ε a²/R², universal em r.
+- Ajuste global de D_⟨H₄⟩ (8 raios, 36 pontos, R ≥ 4r) com **duas constantes universais**, tensão de bulk σ_t = −0,062
+  e "tensão de linha" de inclinação γ = 0,082 por unidade de perímetro, mais um termo R⁻⁴ por raio: resíduo relativo
+  rms de 2,1 % (máx. 4,8 %). Só com tensão de bulk, o rms é 10 %.
+- Conclusão: a cauda R⁻² é gerada por contratermos locais (bulk + borda), ou seja, é renormalização e não uma interação
+  física de longo alcance. Falta coerência: o σ_t ajustado é cerca de 2× a tensão induzida da autoenergia (−0,032).
+- O termo R⁻⁴ (c₁) ainda não sai com confiança: ele é da ordem do resíduo do ajuste nestes R. Para isso é preciso fixar
+  σ e γ por condições de renormalização independentes (membrana livre e disco isolado), e não por ajuste.

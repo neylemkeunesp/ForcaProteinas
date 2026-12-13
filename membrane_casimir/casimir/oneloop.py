@@ -158,7 +158,16 @@ class OneLoop:
         c = {k: c0[k] + dc[k] for k in dc}
         dens, gg = self.wick(c)
         H4 = 0.5 * self.kappa * self.lat.A_cell * dens.sum() / self.kBT
+        self.last_gg_density = gg                     # ⟨|∇h_i|²⟩_R por sítio (para contratermos de borda)
         return H4, gg.sum()
+
+    def tilt_variance(self, s, direction="e1"):
+        """⟨|n_1|²⟩ + ⟨|n_2|²⟩: dentro do disco rígido ∇h = n, então basta ⟨|∇h|²⟩ nos centros.
+        Usa a densidade da última chamada de free_energy_correction(s)."""
+        L = self.lat.L
+        si, sj = (s, 0) if direction == "e1" else (s, s)
+        g = self.last_gg_density
+        return g[0] + g[(si % L) * L + (sj % L)]
 
 
 def h4_direct(lat, h, kappa=1.0):
