@@ -9,6 +9,7 @@ rígidos (altura e inclinação livres, inclinação fixa ou presos).
 - `casimir/solvers/exact.py` — exato via ½ ln det(PᵀMP) esparso (CHOLMOD se houver, senão SuperLU).
   Serve de referência: os testes exigem que os dois motores concordem.
 - `casimir/solvers/mc.py` — Metropolis local (Numba) e amostrador exato em Fourier (membrana livre).
+- `casimir/solvers/hmc.py` — HMC genérico com matriz de massa (Fourier da membrana livre, ou Cholesky densa).
 
 ## Uso
 ```bash
@@ -18,6 +19,7 @@ pytest -q                         # 22 testes
 python scripts/f1_free_membrane.py        # ~1 min
 python scripts/f2_radius_calibration.py   # ~2 min (L = 2048)
 python scripts/f3_pair_potential.py       # ~1 min (L até 4096)
+python scripts/f4_mc_validation.py        # ~10 min
 ```
 
 ## Resultados (12/12/2026)
@@ -44,3 +46,16 @@ python scripts/f3_pair_potential.py       # ~1 min (L até 4096)
 - Condições de contorno (r = 8): livre → força ∝ R⁻⁵ (V ∝ R⁻⁴) ✓. Inclinação fixa e disco preso:
   interação de longo alcance, de tipo logarítmico, que depende de L; expoente efetivo da força ≈ 1,8 e ≈ 1,3
   em R = 160. Comparação com a teoria contínua ainda em aberto.
+
+**F4 – Monte Carlo × exato** (`results/f4_summary.json`, `results/f4_mc_validation.png`)
+- Sistema: L = 24, r = 2, discos impostos por penalidade (K/2) hᵀC h; disco 2 de R = 6 a R = 12; HMC com massa de Fourier
+  (aceitação 0,94). Referência exata no mesmo K por ln det denso; K → ∞ converge ao motor de Green (0,0295 k_BT).
+- ΔF_K (K = 10): exato 0,0137; TI (8 nós de Gauss–Legendre, 6×10⁴ amostras/nó) 0,0081 ± 0,0078; BAR (11 janelas)
+  −0,0003 ± 0,0075. O integrando da TI bate com o exato em todos os nós (|z| ≤ 2,4). Num teste dedicado em λ = ½ com
+  4 × 4×10⁴ amostras, não há viés. Média de TI e BAR: 0,004 ± 0,005 (1,9σ do exato). Compatível, mas no limite.
+- Eficiência: τ do modo mais lento em L = 24 cai de ≈ 4900 sweeps (Metropolis local) para 0,65 passo de HMC
+  (≈ 6,5 avaliações de gradiente): ganho ~750× em trabalho.
+- **Gargalo:** a variância do integrando (σ ≈ 2,9 k_BT, extensiva) é ~200× o sinal ΔF. TI/BAR direto entre geometrias
+  não serve para medir C. Na F6, a dependência em R deve vir de (i) teoria de perturbação a um laço calculada exatamente
+  (contrações de Wick com G(R) do motor de Green) e (ii) MC só para a correção além de um laço, com amostragem correlacionada
+  e variáveis de controle gaussianas.

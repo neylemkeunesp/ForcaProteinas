@@ -35,3 +35,23 @@ def projection(lat: TriangularLattice, centers, radius: float, bc: str = "free")
     P = sp.csc_matrix((np.concatenate(data), (np.concatenate(rows), np.concatenate(cols))),
                       shape=(lat.N, col))
     return P, [int(m.sum()) for m in masks]
+
+
+def rigidity_penalty(lat, center, radius, bc: str = "free"):
+    """Matriz C (N x N, esparsa, PSD) com hᵀ C h = soma dos quadrados do desvio de h, no disco,
+    em relação ao seu ajuste rígido (projeção em {1, x, y} para bc="free"; {1} para "tilt_fixed").
+    H_K = H + (K/2) hᵀ C h tende à restrição rígida quando K -> infinito."""
+    import scipy.sparse as _sp
+    m, d = lat.disc_mask(center, radius)
+    s = np.where(m)[0]
+    n = len(s)
+    if bc == "free":
+        B = np.column_stack([np.ones(n), d[s, 0], d[s, 1]])
+    elif bc == "tilt_fixed":
+        B = np.ones((n, 1))
+    else:
+        raise ValueError(bc)
+    Qb, _ = np.linalg.qr(B)
+    Pc = np.eye(n) - Qb @ Qb.T
+    rows = np.repeat(s, n); cols = np.tile(s, n)
+    return _sp.csr_matrix((Pc.ravel(), (rows, cols)), shape=(lat.N, lat.N))
