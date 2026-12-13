@@ -117,3 +117,11 @@ python scripts/f6d_decomposition.py 512 2 3 4 6 8 12 && python scripts/f6d_ell.p
 - c₁ continua indeterminado. O resíduo (Â ≲ 0,008) ainda domina o termo R⁻⁴, porque γ tem uma deriva
   infravermelha: o disco inclinado tem campo distante ~ r ln r, K_G ∝ 1/ln L, e γ cresce com L. Seria preciso
   γ com precisão ~10⁻³, o que exige uma definição imune ao IR.
+
+**F8 – disco numa coroa engastada** (`scripts/f8_*.py`, `results/f8_annulus.json/png`, `oneloop.tilt_in_annulus`)
+- O anel plano externo, de largura 2,5 a₀, desacopla o interior: o resultado é idêntico em L = 128 e 256 e coincide
+  com o caso periódico sem anel.
+- γ(ρ_out) cresce sem patamar até ρ_out = 80 (r = 2, 4, 8, 12). As curvas γ/γ_par quase colapsam e os pontos
+  periódicos (ρ_out ≈ L/2) continuam a mesma curva. As extrapolações divergem até 2×.
+- Conclusão: o módulo de inclinação induzido corre com a escala IR, por causa dos modos de inclinação marginais da
+  membrana sem tensão. c₁ só existe como c₁(μ). A escala física é ξ = √(κ/σ).

@@ -257,6 +257,32 @@ $c_1$ exige $\gamma$ com precisão $\sim10^{-3}$, ou seja, uma definição de $\
 depois do contratermo (centro); $c_1$ resultante (direita).}\label{fig:f7}
 \end{figure}
 
+\section{Disco numa coroa: $\gamma$ é um acoplamento que corre (F8)}
+Para remover a dependência em $L$, o disco inclinado é colocado no centro de uma coroa cuja borda externa é um anel
+plano engastado: os sítios com $\rho_{out}\le|\mathbf x|\le\rho_{out}+2{,}5a_0$ têm altura comum livre e
+inclinação nula. Como o estêncil de $\Delta_d^2$ tem alcance 2, o anel desacopla o interior do exterior. O resultado
+é idêntico para $L=128$ e $256$ e coincide com o caso periódico quando o anel é removido.
+
+O resultado (figura~\ref{fig:f8}) é que $\gamma(\rho_{out})$ não tem patamar. Ele cresce monotonicamente até
+$\rho_{out}=80$ para $r=2$, 4, 8 e 12, e as curvas $\gamma/\gamma_r^{\text{par}}$ dos quatro raios quase colapsam.
+Os pontos periódicos, colocados em $\rho_{out}\simeq L/2$, continuam a mesma curva. O valor ajustado no par
+($L=512$) é atingido numa escala infravermelha da ordem da caixa do próprio par. Extrapolações para
+$\rho_{out}\to\infty$ (lineares ou quadráticas em $K_G$, lei de potência, $1/\ln\rho_{out}$) divergem entre si por
+até um fator 2. Não há, portanto, um limite local bem definido.
+
+A interpretação é que o módulo de inclinação induzido é um acoplamento que corre. A inclinação da inclusão acopla aos
+modos de inclinação de grande comprimento de onda da membrana sem tensão, que são marginais ($K_G\propto1/\ln$).
+Por isso, a condição "módulo renormalizado nulo" só faz sentido numa escala $\mu$, e o coeficiente $c_1(\mu)$
+herda essa dependência. Numa membrana real, a tensão $\sigma$ fornece a escala física $\xi=\sqrt{\kappa/\sigma}$:
+$\gamma(\xi)$ é finito e a cauda $R^{-2}$ da correção a um laço é física para $R\ll\xi$, a menos que a inclusão
+tenha módulo de inclinação ajustado para cancelá-la.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{f8_annulus.png}
+\caption{F8: $\gamma$ na coroa engastada (—) e periódico (- -, em $\rho_{out}=L/2$), normalizado pelo ajuste no par
+(esquerda); $\gamma$ contra a rigidez gaussiana da inclinação $K_G$ (direita).}\label{fig:f8}
+\end{figure}
+
 \section{Conclusões}
 \begin{enumerate}
 \item O motor de Green reproduz $C=6{,}0\pm0{,}1$ e mostra que a calibração do raio efetivo
@@ -266,11 +292,11 @@ depois do contratermo (centro); $c_1$ resultante (direita).}\label{fig:f7}
 tem variância extensiva: a estratégia correta é diferencial (motor exato mais correções).
 \item A um laço, a não linearidade de Helfrich gera apenas renormalizações locais (tensão de bulk e termo de borda)
 em $R^{-2}$. O termo de borda é o módulo de inclinação induzido da inclusão. Fixado pelo disco isolado, sem
-ajuste, ele remove 95--99\% da cauda. $c_1$ continua indeterminado, porque $\gamma$ tem uma deriva infravermelha
-($\sim r\ln r$) que precisa ser controlada a $10^{-3}$.
+ajuste, ele remove 95--99\% da cauda. A coroa engastada mostra que $\gamma$ corre com a escala infravermelha, sem patamar local.
+$c_1$ só existe como $c_1(\mu)$, numa escala de referência, e a escala física é o comprimento de tensão $\xi$.
 \end{enumerate}
-\paragraph{Próximos passos.} (i) definição de $\gamma$ imune ao infravermelho (por exemplo, disco numa coroa com borda externa fixa) e
-extração de $c_1$; (ii) teoria
+\paragraph{Próximos passos.} (i) tensão pequena $\sigma$ como regulador físico e $V(R;\xi)$ a um laço para
+$a\ll R\ll\xi$, com a equação de fluxo de $\gamma$; (ii) teoria
 contínua da tensão de linha gerada no UV; (iii) comparação com a medida invariante do gauge de Monge
 \cite{CLNP94}; (iv) MC além de um laço, com o gaussiano como variável de controle.
 

@@ -284,3 +284,65 @@ def single_disc_tilt(ol, radius, rho, chunk=16384):
     out["gamma"] = out["gamma_bulk"] + out["gamma_edge"]
     ol.last_mean = m
     return out
+
+
+def _orth_complement_of_ones(n):
+    U, _, _ = np.linalg.svd(np.ones((n, 1)), full_matrices=True)
+    return U[:, 1:]
+
+
+def tilt_in_annulus(ol, radius, rho_out=None, width=2.5, rho=0.0, chunk=8192):
+    """Disco de raio `radius` com inclinação n = x̂ imposta, dentro de uma coroa cuja borda externa é um anel
+    plano engastado: sítios com rho_out ≤ |x| ≤ rho_out + width têm alturas iguais (constante livre, inclinação
+    nula). Com width ≥ 2 a⁰, o anel desacopla interior e exterior (o estêncil de Δ_d² tem alcance 2), e o
+    resultado não depende de L. rho_out=None: sem anel (caso periódico, igual a single_disc_tilt).
+    Retorna gamma (= ΔΓ/|n|²), as partes bulk/edge, K_G e a densidade radial do coeficiente de |n|²."""
+    lat, L = ol.lat, ol.lat.L
+    rmax = radius if rho_out is None else rho_out + width
+    pts = ol._disc(rmax)
+    rr = np.hypot(pts[:, 2], pts[:, 3])
+    disc = pts[rr <= radius + 1e-9]
+    blocks_pts, blocks_Q = [disc], [_orth_complement_of_ones(len(disc))]
+    if rho_out is not None:
+        assert 2 * (rho_out + width) + 4 < L, "caixa pequena demais para a coroa"
+        ring = pts[(rr >= rho_out - 1e-9) & (rr <= rho_out + width + 1e-9)]
+        blocks_pts.append(ring); blocks_Q.append(_orth_complement_of_ones(len(ring)))
+    P = np.vstack(blocks_pts)
+    Q = sla.block_diag(*blocks_Q)
+    vals = np.concatenate([blocks_Q[0].T @ disc[:, 2]] + ([np.zeros(blocks_Q[1].shape[1])] if rho_out else []))
+    ii, jj = P[:, 0].astype(int) % L, P[:, 1].astype(int) % L
+    m_tot = Q.shape[1]
+    W = {a: np.empty((lat.N, m_tot)) for a in FUNCS}
+    for k0 in range(0, m_tot, 32):
+        k1 = min(k0 + 32, m_tot)
+        q = np.zeros((k1 - k0, L, L))
+        for k in range(k0, k1):
+            np.add.at(q[k - k0], (ii, jj), Q[:, k])
+        qh = np.fft.fft2(q) * ol.Ghat
+        for a in FUNCS:
+            W[a][:, k0:k1] = np.fft.ifft2(ol.sym[a] * qh).real.reshape(k1 - k0, -1).T
+    di = P[:, 0][:, None] - P[:, 0][None, :]; dj = P[:, 1][:, None] - P[:, 1][None, :]
+    S = Q.T @ ol.g[di.astype(int) % L, dj.astype(int) % L] @ Q
+    cf = sla.cho_factor(S)
+    v = sla.cho_solve(cf, vals)
+    m = {a: W[a] @ v for a in FUNCS}
+    Sinv = sla.cho_solve(cf, np.eye(m_tot))
+    c0 = ol.uniform_cov()
+    dc = {}
+    for a, b in OneLoop.PAIRS:
+        res = np.empty(lat.N)
+        for i0 in range(0, lat.N, chunk):
+            sl = slice(i0, min(i0 + chunk, lat.N))
+            res[sl] = -np.einsum("ik,ik->i", W[a][sl] @ Sinv, W[b][sl])
+        dc[a, b] = res; dc[b, a] = res
+    del W
+    c = {k: c0[k] + dc[k] for k in dc}
+    pref = 0.5 * ol.kappa * lat.A_cell / ol.kBT
+    q0 = pref * mean_quadratic(m, {k: c0[k] for k in dc}) - rho * (m["gx"] ** 2 + m["gy"] ** 2)
+    q1 = pref * mean_quadratic(m, c) - pref * mean_quadratic(m, {k: c0[k] for k in dc})
+    dist = np.linalg.norm(lat.min_image(np.zeros(2)), axis=1)
+    edges = np.arange(0, (rho_out or L / 2) + width + 3, 1.0)
+    prof = np.histogram(dist, edges, weights=q0 + q1)[0]
+    return dict(gamma=float((q0 + q1).sum()), gamma_bulk=float(q0.sum()), gamma_edge=float(q1.sum()),
+                K_G=float(vals @ v) / ol.kBT, n_constr=int(m_tot), radial_edges=edges.tolist(),
+                radial_density=prof.tolist())
