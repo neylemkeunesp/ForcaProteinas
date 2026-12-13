@@ -389,6 +389,30 @@ $C(\epsilon)$ além de um laço não é viável aqui. As rotas viáveis são (a)
 $F_2=\avg{H_6}-\tfrac12\avg{H_4H_4}_c$, em redes pequenas com covariância densa, e (b) observáveis locais (variância
 e correlação das inclinações dos discos), que o MC mede com variância $O(1)$.
 
+\section{Ordem $\epsilon^2$ exata por Wick (F13)}
+\paragraph{Formulação.} Para ter uma discretização única em todas as ordens, usamos só funcionais locais:
+$a$, $\mathbf g$ e a Hessiana discreta $(h_{xx},h_{xy},h_{yy})$ (segundas diferenças nas três direções da rede,
+com $h_{xx}+h_{yy}=a$ exato), e $2H=a/s-\mathbf g\cdot\mathrm{Hess}\cdot\mathbf g/s^3$. Expandindo,
+$s(2H)^2=a^2+[-\tfrac12a^2q-2aP]+[\tfrac38a^2q^2+3aPq+P^2]+O(h^8)$, com $P=\mathbf g\cdot\mathrm{Hess}\cdot\mathbf g$.
+Até segunda ordem,
+\begin{equation}
+F=F_G+\epsilon\avg{V}+\epsilon^2\Big[\avg{H_6}-\tfrac12\avg{VV}_c\Big]+O(\epsilon^3),\qquad V=H_4+H_{ct},
+\end{equation}
+em que $\avg{VV}_c$ é a soma de um termo de duas linhas (autoenergia mais contratermos, por sítio) e do sunset
+(quatro propagadores). Tudo é calculado exatamente com a covariância condicionada densa. Contra $10^5$ amostras
+gaussianas ($L=12$, um disco), $\avg V$, $\avg{H_6}$ e $\mathrm{Var}\,V$ conferem dentro do erro estatístico
+($-15{,}178$ contra $-15{,}161\pm0{,}024$; $19{,}155$ contra $19{,}117\pm0{,}047$; $58{,}37$ contra $58{,}03\pm0{,}42$).
+
+\paragraph{Par em $L=48$ ($r=2$, $R=6\dots12$).} Fixamos o contratermo de tensão $\sigma_1$ pela autoenergia
+uniforme. A primeira ordem é quase toda cauda de inclinação ($D_1/D_{\text{tilt}}=12{,}09\pm0{,}03$ em todo $R$) e
+dá $c_1=-0{,}39$, consistente com F9 numa discretização diferente. A segunda ordem, com os contratermos $\sigma_1$ e
+$\gamma_1|\mathbf n|^2$ inseridos, é dominada pelo setor de inclinação: o termo de duas linhas, que contém
+$\gamma_1^2\mathrm{Var}|\mathbf n|^2$, muda de sinal em $R\approx10$, e $D_2/D_{\text{tilt}}$ vai de $+180$ a $-210$.
+O ajuste com $\sigma_2$, $\gamma_2$ e $c_2$ é degenerado. Com $a\approx1{,}5$ e $2R$ chegando a $L/2$, a caixa ainda
+está no regime em que o modo de inclinação, marginal no IR ($K_G\propto1/\ln L$), domina. Extrair $c_2$ exige
+$L\gtrsim256$ com regulador de tensão, o que não cabe na covariância densa ($N^2$ de memória). Seria preciso um
+motor que separe a parte invariante por translação (FFT) da correção de posto baixo dos vínculos.
+
 \section{Conclusões}
 \begin{enumerate}
 \item O motor de Green reproduz $C=6{,}0\pm0{,}1$ e mostra que a calibração do raio efetivo
@@ -405,9 +429,9 @@ $-0{,}1\pm1{,}2$: a correção não linear ao coeficiente 6 é pequena, $|c_1|\e
 \paragraph{Próximos passos.} (i) problema contínuo de dois centros (regiões co-inclinadas
 sobrepostas) para derivar o fator $3/4$; (ii) teoria
 contínua da tensão de linha gerada no UV; (iii) comparação com a medida invariante do gauge de Monge
-\cite{CLNP94}; (iv) ordem $\epsilon^2$ exata por Wick (rede pequena) ou observáveis locais no MC não linear.
+\cite{CLNP94}; (iv) motor de segunda ordem em larga escala (FFT mais posto baixo dos vínculos) para extrair $c_2$.
 
-\paragraph{Código.} \texttt{github.com/neylemkeunesp/ForcaProteinas} (pacote \texttt{casimir}, 31 testes; cada
+\paragraph{Código.} \texttt{github.com/neylemkeunesp/ForcaProteinas} (pacote \texttt{casimir}, 32 testes; cada
 figura tem um script em \texttt{membrane\_casimir/scripts}).
 
 \begin{thebibliography}{99}

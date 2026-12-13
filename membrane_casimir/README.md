@@ -158,3 +158,11 @@ python scripts/f6d_decomposition.py 512 2 3 4 6 8 12 && python scripts/f6d_ell.p
   σ_R = 0 vale σ_ct ≈ 0,906 − 0,76ε (dois laços). Com isso, κ_R/κ = 1,00; 0,99; 0,96 para ε = 0,1; 0,2; 0,3 (L = 32).
 - Energia livre: ΔH tem σ ≈ 3,3 k_BT por amostra (L = 64). A TI direta exigiria ~5×10⁶ amostras por nó, e
   variáveis de controle de Stein não ajudam. As rotas viáveis são a ordem ε² exata por Wick ou observáveis locais.
+
+**F13 – ordem ε² exata por Wick** (`casimir/twoloop.py`, `scripts/f13_*.py`, `results/f13_L48_r2.json`, `tests/test_twoloop.py`)
+- Discretização única com funcionais locais (a, g, Hessiana discreta): 2H = a/s − g·Hess·g/s³, expansão até H₆.
+  F = F_G + ε⟨V⟩ + ε²[⟨H₆⟩ − ½⟨VV⟩_c], com termo de duas linhas e sunset calculados exatamente com a covariância
+  densa. Validado contra 10⁵ amostras gaussianas.
+- Par em L = 48, r = 2: c₁ = −0,39, consistente com F9. A segunda ordem é dominada pelo setor de inclinação (γ₁²
+  Var|n|²) e muda de sinal em R. c₂ não é extraível nesse tamanho; falta um motor em larga escala (FFT mais posto
+  baixo dos vínculos) com regulador de tensão.
