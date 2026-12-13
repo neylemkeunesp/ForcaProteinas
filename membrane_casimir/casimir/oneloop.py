@@ -82,11 +82,16 @@ class OneLoop:
         Q = U[:, B.shape[1]:]                        # n × m1
         m1 = Q.shape[1]
         ii, jj = d[:, 0].astype(int) % L, d[:, 1].astype(int) % L
-        q = np.zeros((m1, L, L))
-        for k in range(m1):
-            np.add.at(q[k], (ii, jj), Q[:, k])
-        qh = np.fft.fft2(q)
-        self.W1 = {a: np.fft.ifft2(self.sym[a] * self.Ghat * qh).real.reshape(m1, -1).T for a in FUNCS}
+        self.W1 = {a: np.empty((L * L, m1)) for a in FUNCS}
+        for k0 in range(0, m1, 32):                   # em blocos de colunas para limitar a memória
+            k1 = min(k0 + 32, m1)
+            q = np.zeros((k1 - k0, L, L))
+            for k in range(k0, k1):
+                np.add.at(q[k - k0], (ii, jj), Q[:, k])
+            qh = np.fft.fft2(q) * self.Ghat
+            for a in FUNCS:
+                self.W1[a][:, k0:k1] = np.fft.ifft2(self.sym[a] * qh).real.reshape(k1 - k0, -1).T
+            del q, qh
         # S11 = Qᵀ G Q no disco
         di = d[:, 0][:, None] - d[:, 0][None, :]; dj = d[:, 1][:, None] - d[:, 1][None, :]
         self.d, self.Q, self.m1 = d, Q, m1
@@ -121,10 +126,35 @@ class OneLoop:
                                for g1, g1b in (("gx", "gx"), ("gy", "gy")))
         return T1 + T2, gg
 
+    PAIRS = (("a", "a"), ("a", "gx"), ("a", "gy"), ("gx", "gx"), ("gy", "gy"), ("gx", "gy"),
+             ("tx", "gx"), ("ty", "gy"), ("tx", "gy"), ("ty", "gx"))
+
+    def correction_cov_chunked(self, s, direction="e1", chunk=16384):
+        """Como correction_cov, mas por blocos de sítios e só para os pares usados em wick(); memória O(chunk·m)."""
+        lat, L = self.lat, self.lat.L
+        si, sj = (s, 0) if direction == "e1" else (s, s)
+        di, dj = self._didj
+        S12 = self.Q.T @ self.g[(di + si).astype(int) % L, (dj + sj).astype(int) % L] @ self.Q
+        S = np.block([[self.S11, S12], [S12.T, self.S11]])
+        Sinv = sla.cho_solve(sla.cho_factor(S), np.eye(S.shape[0]))
+        p, q = lat.ij[:, 0], lat.ij[:, 1]
+        src2 = ((p - si) % L) * L + (q - sj) % L          # W2[i] = W1[src2[i]]
+        res = {pr: np.empty(lat.N) for pr in self.PAIRS}
+        for i0 in range(0, lat.N, chunk):
+            sl = slice(i0, min(i0 + chunk, lat.N))
+            W = {a: np.hstack([self.W1[a][sl], self.W1[a][src2[sl]]]) for a in FUNCS}
+            U = {a: W[a] @ Sinv for a in ("a", "gx", "gy", "tx", "ty")}
+            for a, b in self.PAIRS:
+                res[a, b][sl] = -np.einsum("ik,ik->i", U[a], W[b])
+        out = {}
+        for (a, b), v in res.items():
+            out[a, b] = v; out[b, a] = v
+        return out
+
     def free_energy_correction(self, s, direction="e1"):
         """(⟨H_4⟩_R, Σ⟨|∇h|²⟩_R) em unidades de k_BT; dependência em R completa (inclui termo uniforme)."""
         c0 = self.uniform_cov()
-        dc = self.correction_cov(s, direction)
+        dc = self.correction_cov_chunked(s, direction)
         c = {k: c0[k] + dc[k] for k in dc}
         dens, gg = self.wick(c)
         H4 = 0.5 * self.kappa * self.lat.A_cell * dens.sum() / self.kBT

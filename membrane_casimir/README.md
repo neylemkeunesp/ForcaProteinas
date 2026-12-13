@@ -22,6 +22,7 @@ python scripts/f2_radius_calibration.py   # ~2 min (L = 2048)
 python scripts/f3_pair_potential.py       # ~1 min (L até 4096)
 python scripts/f4_mc_validation.py        # ~10 min
 python scripts/f6a_oneloop.py             # ~3 min
+python scripts/f6b_continuum_limit.py 512 2 3 4 5 6 8 10 12 && python scripts/f6b_plot.py   # ~8 min, ~6 GB RAM
 ```
 
 ## Resultados (12/12/2026)
@@ -73,3 +74,12 @@ python scripts/f6a_oneloop.py             # ~3 min
   para r = 2, 3, 4: diminui com r/a₀, mas não dá para dizer, com 3 raios, se ela some no limite contínuo.
 - Interpretação provisória: cauda R⁻² ↔ tensão efetiva. O resultado depende da prescrição de "membrana sem tensão"
   (medida do Monge gauge, Cai–Lubensky–Nelson–Powers). Esse ponto precisa ser resolvido antes de falar em c₁.
+
+**F6b – limite contínuo da cauda R⁻²** (`results/f6b_L512.json`, `results/f6b_fit.json`, `results/f6b_continuum_limit.png`)
+- Versão em blocos (memória O(bloco·m)); L = 256 e 512 concordam em ~1 % (r = 4).
+- Â = −R²D/(0,75 a_ef⁴) após o contratermo de tensão, no maior R: 0,232 (r=2), 0,202, 0,176, 0,157, 0,143, 0,123 (r=8),
+  0,109 (r=10) e 0,101 (r=12). Cai monotonamente com a/a₀ e segue, num ajuste de lei de potência, Â ∝ (a₀/a)^0,46
+  em quase uma década.
+- Inconclusivo: a lei de potência vai a zero no contínuo, mas ajustes linear e quadrático em a₀/a deixam
+  intercepto finito (0,069 e 0,051). Por análise dimensional, um R⁻² universal (sem corte) teria A ∝ a², ou seja,
+  Â ∝ (a₀/a)², o que os dados excluem. O resíduo é dominado pelo corte da rede, mas decai devagar com a/a₀.
