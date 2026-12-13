@@ -364,6 +364,31 @@ e se cancelam. O par não muda só a variância: as regiões co-inclinadas dos d
 sobrepõem, e $\psi_\alpha$ e $K$ dependem de $R$. O fator $3/4$ é, portanto, uma relação efetiva, não um fator
 combinatório simples. Derivá-lo exige tratar o problema contínuo de dois centros.
 
+\section{MC de Helfrich não linear (F12)}
+\paragraph{Modelo e amostrador.} Energia completa no gauge de Monge, por sítio:
+$2H=a/s-\mathbf g\cdot\nabla_dq/(2s^3)$, com $a=\Delta_dh$, $\mathbf g=\nabla_dh$, $q=|\mathbf g|^2$ e
+$s=\sqrt{1+q}$, e $\beta E=\beta A_c\sum_i[\tfrac\kappa2s(2H)^2+\sigma s]-\tfrac\alpha2\sum_i\ln(1+q)$. O gradiente é
+analítico (confere com diferenças finitas a $10^{-9}$) e o limite gaussiano é exato. Os discos rígidos entram como
+vínculos lineares exatos no HMC (projeção $M$-ortogonal do momento), com violação $<10^{-13}$, e a aceitação fica em
+0,8--0,9 com massa de Fourier.
+
+\paragraph{Renormalização da tensão.} Esta discretização natural tem $\avg{E_4}$ cerca de 10 vezes maior que a da
+F6, um efeito puramente UV: a tensão induzida é $\sigma_{\text{ind}}=-0{,}906\,\kT/a_0^2$, independente de $\kappa$.
+Sem contratermo, a membrana flamba para $L\gtrsim2\pi\sqrt{\kappa/|\sigma|}$. Com o contratermo
+$\sigma_{ct}$ na forma gaussiana, $\epsilon=0{,}02$ reproduz o espectro gaussiano a 1\%. Impondo $\sigma_R=0$
+(ajuste de $1/S(k)$), obtemos $\sigma_{ct}\approx0{,}906-0{,}76\,\epsilon$, que é o termo de dois laços da tensão.
+Com $\sigma_R=0$, $\kappa_R/\kappa=1{,}00$; 0,99 e 0,96 para $\epsilon=0{,}1$; 0,2 e 0,3 ($L=32$, modos com
+$|\lambda|<0{,}6$).
+
+\paragraph{Custo da energia livre.} Com dois discos ($L=64$, $r=4$, $\epsilon=0{,}2$), $\Delta H=E_{NL}-E_G$ tem
+$\sigma\approx3{,}3\,\kT$ por amostra e $\tau_{\text{int}}\approx1{,}2$. Para resolver $D(R=16)$ a 10--20\% do sinal
+de um laço ($\sim0{,}01\,\kT$) seriam precisas $\sim5\times10^6$ amostras por nó de TI e por $R$, cerca de 60 horas
+cada nesta máquina. Variáveis de controle de Stein ($\avg{\mathbf v\cdot\nabla E}=\avg{\nabla\cdot\mathbf v}$)
+reduzem a variância só por um fator $\lesssim1{,}5$ no regime estacionário. A conclusão é que TI direta para
+$C(\epsilon)$ além de um laço não é viável aqui. As rotas viáveis são (a) a ordem $\epsilon^2$ exata por Wick,
+$F_2=\avg{H_6}-\tfrac12\avg{H_4H_4}_c$, em redes pequenas com covariância densa, e (b) observáveis locais (variância
+e correlação das inclinações dos discos), que o MC mede com variância $O(1)$.
+
 \section{Conclusões}
 \begin{enumerate}
 \item O motor de Green reproduz $C=6{,}0\pm0{,}1$ e mostra que a calibração do raio efetivo
@@ -380,9 +405,9 @@ $-0{,}1\pm1{,}2$: a correção não linear ao coeficiente 6 é pequena, $|c_1|\e
 \paragraph{Próximos passos.} (i) problema contínuo de dois centros (regiões co-inclinadas
 sobrepostas) para derivar o fator $3/4$; (ii) teoria
 contínua da tensão de linha gerada no UV; (iii) comparação com a medida invariante do gauge de Monge
-\cite{CLNP94}; (iv) MC além de um laço, com o gaussiano como variável de controle.
+\cite{CLNP94}; (iv) ordem $\epsilon^2$ exata por Wick (rede pequena) ou observáveis locais no MC não linear.
 
-\paragraph{Código.} \texttt{github.com/neylemkeunesp/ForcaProteinas} (pacote \texttt{casimir}, 28 testes; cada
+\paragraph{Código.} \texttt{github.com/neylemkeunesp/ForcaProteinas} (pacote \texttt{casimir}, 31 testes; cada
 figura tem um script em \texttt{membrane\_casimir/scripts}).
 
 \begin{thebibliography}{99}

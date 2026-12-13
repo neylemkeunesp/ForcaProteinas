@@ -150,3 +150,11 @@ python scripts/f6d_decomposition.py 512 2 3 4 6 8 12 && python scripts/f6d_ell.p
 - O argumento combinatório (o par só muda a variância das inclinações) dá fator 1. A decomposição exata no par,
   C_livre = C_fixa + S, tem partes ~20× γ que se cancelam, porque as regiões co-inclinadas se sobrepõem. O ¾ é
   efetivo e falta o problema contínuo de dois centros.
+
+**F12 – MC de Helfrich não linear** (`casimir/nonlinear.py`, `scripts/f12_*.py`, `results/f12_free.json`, `tests/test_nonlinear.py`)
+- Energia completa no gauge de Monge, com √g, curvatura média e medida g^{α/2}. O gradiente é analítico. HMC com
+  massa de Fourier e discos rígidos como vínculos lineares exatos (`ConstrainedHMC`).
+- A discretização natural induz a tensão σ_ind = −0,906 k_BT/a₀². É preciso o contratermo `sigma_ct`; para
+  σ_R = 0 vale σ_ct ≈ 0,906 − 0,76ε (dois laços). Com isso, κ_R/κ = 1,00; 0,99; 0,96 para ε = 0,1; 0,2; 0,3 (L = 32).
+- Energia livre: ΔH tem σ ≈ 3,3 k_BT por amostra (L = 64). A TI direta exigiria ~5×10⁶ amostras por nó, e
+  variáveis de controle de Stein não ajudam. As rotas viáveis são a ordem ε² exata por Wick ou observáveis locais.

@@ -31,6 +31,7 @@ Interpretação provisória: o código reproduz o valor contínuo $\mathcal C=6$
 - F9 (13/12): σ = 1/ξ² no motor a um laço. γ do disco isolado ainda corre com ξ, mas o γ que zera a cauda no par é ~independente de ξ (local). Com a cauda removida, c₁ = −0,1 ± 1,2 (r=3–8, ξ=16–64), compatível com zero: |c₁|ε ≲ 2ε.
 - F10 (13/12): campo médio contínuo (co-inclinação até ξ, K_G≈4πκ/Λ) confirmado a 1–3%. Decomposição exata γ_disco = P1+P2+P3; a corrida está em P3 (modo mole), ∝ 1/Λ, com P3∞≈2,5 universal. γ_disco(∞) − γ_par ≈ 0,6 ≈ P3∞/4 em r = 4 e 6 (fator ¾ empírico, a derivar).
 - F11 (13/12): P3∞ universal (r=3–8); offset ≈ P3∞/4 em r=3,4,6. Argumento combinatório dá 1; decomposição exata no par mostra cancelamentos grandes (regiões co-inclinadas sobrepostas). ¾ segue efetivo; derivação exige problema contínuo de dois centros.
+- F12 (13/12, Ney escolheu MC além de um laço): Helfrich completo + HMC com vínculos exatos. Tensão induzida −0,906 kT/a0² (contratermo; σ_ct ≈ 0,906 − 0,76ε para σ_R=0). κ_R/κ ≈ 1,00/0,99/0,96 (ε=0,1/0,2/0,3). TI direta inviável (σ_ΔH ≈ 3,3 kT, ~60 h por nó). Rotas: ε² exato por Wick (rede pequena) ou observáveis locais.
 
 ## 1. Objetivos
 
