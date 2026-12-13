@@ -1,0 +1,141 @@
+"""Correção não linear de Helfrich a primeira ordem em ε = k_BT/κ (um laço), exata via Wick.
+
+Monge gauge, σ = 0:  H = (κ/2) ∫ √g (2H)²,  2H = ∇·(∇h/√g),  g = 1 + |∇h|².
+Até quarta ordem em h:
+    H = H_G + H_4,   H_G = (κ/2) ∫ (∇²h)²,
+    H_4 = (κ/2) ∫ [ ½ (∇²h)² |∇h|²  +  ∇(∇²h)·∇h |∇h|² ]     (integração por partes do termo cruzado)
+Medida: ∏ g_i^{α/2} dh_i  =>  β H_eff ⊃ −(α/2) Σ_i ln g_i ≈ −(α/2) Σ_i |∇h_i|².
+
+Primeira ordem:  F_NL(R) = F_G(R) + ⟨H_4⟩_R − (α/2) k_BT Σ_i ⟨|∇h_i|²⟩_R + O(ε²),
+com ⟨·⟩_R a média gaussiana condicionada aos discos rígidos.
+
+Discretização (rede triangular): a = Δ_d h, g = ∇_d h = (1/3a0²) Σ_j δ_j h_j, t = ∇_d(Δ_d h).
+Wick por sítio:  ⟨a²|g|²⟩ = ⟨aa⟩⟨g·g⟩ + 2 Σ_b ⟨a g_b⟩²;
+                 ⟨(t·g)|g|²⟩ = Σ_ab [⟨t_a g_a⟩⟨g_b g_b⟩ + 2 ⟨t_a g_b⟩⟨g_a g_b⟩].
+
+Covariância condicionada: G_R = G − G Q̃ S⁻¹ Q̃ᵀ G, S = Q̃ᵀ G Q̃ (Q̃: direções não rígidas nos discos).
+Para funcionais lineares D_a, D_b:  Cov_R(D_a h_i, D_b h_i) = c⁰_ab − [W_a S⁻¹ W_bᵀ]_ii, W_a = D_a G Q̃.
+O termo uniforme c⁰ não depende de R; só a correção entra em V(R).
+"""
+import numpy as np
+import scipy.linalg as sla
+
+from .lattice import NEIGHBORS
+from .operators import laplacian_eigenvalues
+
+FUNCS = ("a", "gx", "gy", "tx", "ty")
+
+
+def symbols(lat):
+    """Símbolos de Fourier (L×L, complexos) dos funcionais lineares, convenção fft2 sobre (i, j)."""
+    L, a0 = lat.L, lat.a0
+    t = 2 * np.pi * np.arange(L) / L
+    t1, t2 = np.meshgrid(t, t, indexing="ij")
+    lap = laplacian_eigenvalues(L, a0).astype(complex)
+    gx = np.zeros((L, L), complex); gy = np.zeros((L, L), complex)
+    for di, dj in NEIGHBORS:
+        d = di * lat.e1 + dj * lat.e2
+        ph = np.exp(1j * (di * t1 + dj * t2))       # (D h)_i = Σ_j c_j h_{i+δj}  ->  símbolo Σ c_j e^{i k·δ_j}
+        gx += d[0] * ph; gy += d[1] * ph
+    gx /= 3 * a0**2; gy /= 3 * a0**2
+    return dict(a=lap, gx=gx, gy=gy, tx=gx * lap, ty=gy * lap)
+
+
+class OneLoop:
+    def __init__(self, lat, kappa=1.0, kBT=1.0):
+        self.lat = lat
+        self.kappa, self.kBT = kappa, kBT
+        L = lat.L
+        w = kappa * lat.A_cell * laplacian_eigenvalues(L, lat.a0) ** 2
+        w[0, 0] = np.inf
+        self.Ghat = kBT / w                          # autovalores de G (real, par)
+        self.sym = symbols(lat)
+        g = np.fft.ifft2(self.Ghat).real
+        self.g = g - g[0, 0]
+
+    def uniform_cov(self):
+        N = self.lat.N
+        c = {}
+        for a in FUNCS:
+            for b in FUNCS:
+                c[a, b] = float(np.sum(self.sym[a] * np.conj(self.sym[b]) * self.Ghat).real / N)
+        return c
+
+    def _disc(self, radius):
+        lat = self.lat
+        rr = int(np.ceil(2 * radius / lat.a0)) + 2
+        pts = []
+        for i in range(-rr, rr + 1):
+            for j in range(-rr, rr + 1):
+                x = i * lat.e1 + j * lat.e2
+                if np.linalg.norm(x) <= radius + 1e-9:
+                    pts.append((i, j, x[0], x[1]))
+        return np.array(pts)
+
+    def prepare(self, radius, bc="free"):
+        """Colunas W_a para o disco 1 na origem: W_a[:, k] = D_a G q_k (campo L×L)."""
+        lat, L = self.lat, self.lat.L
+        d = self._disc(radius)
+        n = len(d)
+        B = np.column_stack([np.ones(n), d[:, 2], d[:, 3]]) if bc == "free" else np.ones((n, 1))
+        U, _, _ = np.linalg.svd(B, full_matrices=True)
+        Q = U[:, B.shape[1]:]                        # n × m1
+        m1 = Q.shape[1]
+        ii, jj = d[:, 0].astype(int) % L, d[:, 1].astype(int) % L
+        q = np.zeros((m1, L, L))
+        for k in range(m1):
+            np.add.at(q[k], (ii, jj), Q[:, k])
+        qh = np.fft.fft2(q)
+        self.W1 = {a: np.fft.ifft2(self.sym[a] * self.Ghat * qh).real.reshape(m1, -1).T for a in FUNCS}
+        # S11 = Qᵀ G Q no disco
+        di = d[:, 0][:, None] - d[:, 0][None, :]; dj = d[:, 1][:, None] - d[:, 1][None, :]
+        self.d, self.Q, self.m1 = d, Q, m1
+        self.S11 = Q.T @ self.g[di.astype(int) % L, dj.astype(int) % L] @ Q
+        self._didj = (di, dj)
+        return n
+
+    def correction_cov(self, s, direction="e1"):
+        """Correção −[W_a S⁻¹ W_bᵀ]_ii (campos de comprimento N) para o par de discos em 0 e s·passo."""
+        lat, L = self.lat, self.lat.L
+        si, sj = (s, 0) if direction == "e1" else (s, s)
+        di, dj = self._didj
+        S12 = self.Q.T @ self.g[(di + si).astype(int) % L, (dj + sj).astype(int) % L] @ self.Q
+        S = np.block([[self.S11, S12], [S12.T, self.S11]])
+        cf = sla.cho_factor(S)
+        Y = {}
+        for a in FUNCS:
+            W2 = np.roll(self.W1[a].T.reshape(self.m1, L, L), (si, sj), axis=(1, 2)).reshape(self.m1, -1).T
+            W = np.hstack([self.W1[a], W2])
+            Y[a] = W
+        # [W_a S⁻¹ W_bᵀ]_ii = Σ_k W_a[i,k] (S⁻¹ W_bᵀ)[k,i]
+        Z = {a: sla.cho_solve(cf, Y[a].T) for a in FUNCS}
+        return {(a, b): -np.einsum("ik,ki->i", Y[a], Z[b]) for a in FUNCS for b in FUNCS}
+
+    @staticmethod
+    def wick(c):
+        """Densidade por sítio de ⟨½ a²|g|² + (t·g)|g|²⟩ e de ⟨|g|²⟩, dadas as covariâncias c[(x,y)]."""
+        gg = c["gx", "gx"] + c["gy", "gy"]
+        T1 = 0.5 * (c["a", "a"] * gg + 2 * (c["a", "gx"] ** 2 + c["a", "gy"] ** 2))
+        tg = c["tx", "gx"] + c["ty", "gy"]
+        T2 = tg * gg + 2 * sum(c[t, g1] * c[g2, g1b] for t, g2 in (("tx", "gx"), ("ty", "gy"))
+                               for g1, g1b in (("gx", "gx"), ("gy", "gy")))
+        return T1 + T2, gg
+
+    def free_energy_correction(self, s, direction="e1"):
+        """(⟨H_4⟩_R, Σ⟨|∇h|²⟩_R) em unidades de k_BT; dependência em R completa (inclui termo uniforme)."""
+        c0 = self.uniform_cov()
+        dc = self.correction_cov(s, direction)
+        c = {k: c0[k] + dc[k] for k in dc}
+        dens, gg = self.wick(c)
+        H4 = 0.5 * self.kappa * self.lat.A_cell * dens.sum() / self.kBT
+        return H4, gg.sum()
+
+
+def h4_direct(lat, h, kappa=1.0):
+    """H_4 discreto avaliado numa configuração h (para validação por amostragem)."""
+    sym = symbols(lat)
+    hk = np.fft.fft2(h.reshape(lat.L, lat.L))
+    f = {a: np.fft.ifft2(sym[a] * hk).real for a in FUNCS}
+    gg = f["gx"] ** 2 + f["gy"] ** 2
+    dens = 0.5 * f["a"] ** 2 * gg + (f["tx"] * f["gx"] + f["ty"] * f["gy"]) * gg
+    return 0.5 * kappa * lat.A_cell * dens.sum(), gg.sum()

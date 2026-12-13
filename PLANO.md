@@ -22,7 +22,7 @@ Interpretação provisória: o código reproduz o valor contínuo $\mathcal C=6$
 - F2: **C = 6,0 ± 0,1** (0° e 30°), com a_ef = a_area − 0,75 a₀. O valor contínuo é recuperado; a interpretação provisória acima está confirmada, com δ medido em relação ao raio de área.
 - F3 (12/12): colapso FSS com imagens 2D ok; estimador local dá C = 6,06 e k₆/(k₄a_ef²) ≈ 3,3. bc inclinação fixa/preso: longo alcance tipo log, dependente de L (teoria a conferir).
 - F4 (13/12): HMC com massa de Fourier, sem viés, ganho de ~750× em τ; TI/BAR compatíveis com o exato (≤ 1,9σ), mas a variância extensiva (σ ≈ 200× o sinal) impede medir C por MC direto.
-- Próximo: F6 reformulada. Primeiro, a correção a um laço ⟨H_NL − H_G⟩_G(R) calculada exatamente por Wick com G(R); o MC fica para as ordens superiores, com variáveis de controle.
+- F6a (13/12): um laço exato via Wick implementado e validado (reproduz Peliti–Leibler). A correção O(ε) tem cauda R⁻² ∝ a⁴ (tipo tensão), que não some com o contratermo de tensão da autoenergia. Em aberto: prescrição de tensão nula e limite contínuo r/a₀ → ∞.
 
 ## 1. Objetivos
 

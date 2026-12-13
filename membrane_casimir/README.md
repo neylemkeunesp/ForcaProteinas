@@ -9,6 +9,7 @@ rígidos (altura e inclinação livres, inclinação fixa ou presos).
 - `casimir/solvers/exact.py` — exato via ½ ln det(PᵀMP) esparso (CHOLMOD se houver, senão SuperLU).
   Serve de referência: os testes exigem que os dois motores concordem.
 - `casimir/solvers/mc.py` — Metropolis local (Numba) e amostrador exato em Fourier (membrana livre).
+- `casimir/oneloop.py` — correção não linear a um laço (O(k_BT/κ)) via Wick, com covariâncias condicionadas pela G(R).
 - `casimir/solvers/hmc.py` — HMC genérico com matriz de massa (Fourier da membrana livre, ou Cholesky densa).
 
 ## Uso
@@ -20,6 +21,7 @@ python scripts/f1_free_membrane.py        # ~1 min
 python scripts/f2_radius_calibration.py   # ~2 min (L = 2048)
 python scripts/f3_pair_potential.py       # ~1 min (L até 4096)
 python scripts/f4_mc_validation.py        # ~10 min
+python scripts/f6a_oneloop.py             # ~3 min
 ```
 
 ## Resultados (12/12/2026)
@@ -59,3 +61,15 @@ python scripts/f4_mc_validation.py        # ~10 min
   não serve para medir C. Na F6, a dependência em R deve vir de (i) teoria de perturbação a um laço calculada exatamente
   (contrações de Wick com G(R) do motor de Green) e (ii) MC só para a correção além de um laço, com amostragem correlacionada
   e variáveis de controle gaussianas.
+
+**F6a – Helfrich não linear, um laço** (`results/f6a_summary.json`, `results/f6a_oneloop.png`) — *preliminar*
+- H = H_G + H₄, H₄ = (κ/2)∫[½(∇²h)²|∇h|² + ∇(∇²h)·∇h|∇h|²]; ⟨H₄⟩_R exato por Wick (validado contra amostragem
+  gaussiana exata condicionada).
+- Checagem: Σ⟨|∇h|²⟩/N cresce com inclinação 0,15914 em ln L (1/2π = 0,15915), ou seja, δκ/κ = −(3k_BT/4πκ) ln L
+  (Peliti–Leibler) é reproduzido.
+- Resultado: a correção O(ε) a V(R) **não** decai como R⁻⁴, mas como **R⁻²**, com amplitude ∝ a_ef⁴ (expoente local
+  2,0 ± 0,05 em R = 16…64; L = 512). O termo de medida/tensão Σ⟨|∇h|²⟩ tem cauda universal R²D/a⁴ ≈ 2,2. Subtraindo a
+  tensão induzida tirada da autoenergia da membrana livre (ρ = −0,032), sobra uma cauda R⁻² com R²D/a⁴ = 0,17, 0,15, 0,13
+  para r = 2, 3, 4: diminui com r/a₀, mas não dá para dizer, com 3 raios, se ela some no limite contínuo.
+- Interpretação provisória: cauda R⁻² ↔ tensão efetiva. O resultado depende da prescrição de "membrana sem tensão"
+  (medida do Monge gauge, Cai–Lubensky–Nelson–Powers). Esse ponto precisa ser resolvido antes de falar em c₁.
