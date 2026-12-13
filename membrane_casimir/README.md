@@ -107,3 +107,13 @@ python scripts/f6d_decomposition.py 512 2 3 4 6 8 12 && python scripts/f6d_ell.p
   coeficiente R⁻⁴ restante oscila (c₁ = 5,3; 0,2; −3,1; −3,6; −2,8; 1,3 para r = 2…12) e γ_r por perímetro cresce
   com a. A parte R⁻⁴ se mistura com a parte subdominante do operador de borda: c₁ depende do esquema e só fica
   definido com uma condição física para a inclusão (módulo de inclinação / tensão de linha renormalizados).
+
+**F7 – condição de renormalização do disco isolado** (`scripts/f7_*.py`, `results/f7_*.json`, `results/f7_scheme.png`)
+- O termo de borda γΣ|n|² é um módulo de inclinação da inclusão. Condição física: o módulo renormalizado é nulo.
+- `oneloop.single_disc_tilt`: impõe a inclinação n a um disco isolado e calcula a parte de ⟨H₄⟩ − ρΣ|∇h|²
+  quadrática em n. Validado contra amostragem (`tests/test_tilt.py`).
+- Sem ajuste, γ(L=512) = 1,39; 2,57; 3,97; 7,39; 13,06; 24,62 para r = 2…12, contra γ_r = 1,21…25,16 ajustado
+  no par (diferença de 2–14 %). Remove 95–99 % da cauda R⁻² para r ≥ 3.
+- c₁ continua indeterminado. O resíduo (Â ≲ 0,008) ainda domina o termo R⁻⁴, porque γ tem uma deriva
+  infravermelha: o disco inclinado tem campo distante ~ r ln r, K_G ∝ 1/ln L, e γ cresce com L. Seria preciso
+  γ com precisão ~10⁻³, o que exige uma definição imune ao IR.

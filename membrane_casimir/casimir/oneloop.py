@@ -224,3 +224,63 @@ def decompose(ol, s, ell=3.0, direction="e1", extra_ells=()):
     for e in extra_ells:   # parte "longe" para outras larguras de borda
         out[f"quad_far_ell{e:g}"] = pref * quad[(d1 > r + e) & (d2 > r + e)].sum()
     return out
+
+
+# ----------------------------------------------------------------------------------------------
+# F7 — condição de renormalização do disco isolado: módulo de inclinação induzido a um laço
+# ----------------------------------------------------------------------------------------------
+# Monômios da densidade f(u) = ½ a²|g|² + (t·g)|g|²  (coeficiente, (u1,u2,u3,u4))
+MONOMIALS = ((0.5, ("a", "a", "gx", "gx")), (0.5, ("a", "a", "gy", "gy")),
+             (1.0, ("tx", "gx", "gx", "gx")), (1.0, ("tx", "gx", "gy", "gy")),
+             (1.0, ("ty", "gy", "gx", "gx")), (1.0, ("ty", "gy", "gy", "gy")))
+_PAIRINGS = ((0, 1, 2, 3), (0, 2, 1, 3), (0, 3, 1, 2), (1, 2, 0, 3), (1, 3, 0, 2), (2, 3, 0, 1))
+
+
+def mean_quadratic(m, c):
+    """Parte de ⟨f(m+φ)⟩ quadrática na média m (por sítio): Σ_monômios Σ_pares m_p m_q C_rs."""
+    out = 0.0
+    for coef, u in MONOMIALS:
+        for p, q, r, s in _PAIRINGS:
+            out = out + coef * m[u[p]] * m[u[q]] * c[u[r], u[s]]
+    return out
+
+
+def single_disc_tilt(ol, radius, rho, chunk=16384):
+    """Disco isolado na origem com inclinação imposta n = x̂ (altura livre; deformações nulas).
+    Retorna dict com
+      gamma_bulk : pref Σ_i Σ_ab ∂f/∂c_ab(c0) m_a m_b − ρ Σ|∇μ|²   (autoenergia menos a tensão)
+      gamma_edge : pref Σ_i [mean_quadratic(m, c0+δc) − mean_quadratic(m, c0)]   (parte presa ao disco)
+      gamma      : soma = ΔΓ(n)/|n|², coeficiente do contratermo γ|n|² que anula o módulo de inclinação
+      K_G        : rigidez gaussiana da inclinação (rede/caixa), ½K_G|n|² = ½ μᵀMμ
+    """
+    lat, L = ol.lat, ol.lat.L
+    n = ol.prepare(radius, bc="tilt_fixed")          # Q ⊥ {1}: inclinação e deformações fixas
+    d, Q = ol.d, ol.Q
+    S11 = ol.S11
+    cf = sla.cho_factor(S11)
+    v = cf and sla.cho_solve(cf, Q.T @ d[:, 2])       # S⁻¹ Qᵀ x
+    m = {a: ol.W1[a] @ v for a in FUNCS}             # médias dos funcionais (campos de N sítios)
+    Sinv = sla.cho_solve(cf, np.eye(S11.shape[0]))
+    c0 = ol.uniform_cov()
+    dc = {}
+    for a, b in OneLoop.PAIRS:
+        res = np.empty(lat.N)
+        for i0 in range(0, lat.N, chunk):
+            sl = slice(i0, min(i0 + chunk, lat.N))
+            res[sl] = -np.einsum("ik,ik->i", ol.W1[a][sl] @ Sinv, ol.W1[b][sl])
+        dc[a, b] = res; dc[b, a] = res
+    c = {k: c0[k] + dc[k] for k in dc}
+    c0f = {k: c0[k] for k in dc}
+    pref = 0.5 * ol.kappa * lat.A_cell / ol.kBT
+    q0 = mean_quadratic(m, c0f)
+    q1 = mean_quadratic(m, c)
+    gg_m = m["gx"] ** 2 + m["gy"] ** 2
+    # campo médio: μ = G Q S⁻¹ Qᵀ x  -> energia gaussiana ½ μᵀ M μ = ½ xᵀQ S⁻¹ Qᵀx · k_BT (S = QᵀGQ, G = k_BT M⁺)
+    KG = float((Q.T @ d[:, 2]) @ v) / ol.kBT
+    mu_disc = (ol.g[ol._didj[0].astype(int) % L, ol._didj[1].astype(int) % L] @ Q) @ v
+    out = dict(n_sites=n, gamma_bulk=pref * q0.sum() - rho * gg_m.sum(), gamma_edge=pref * (q1 - q0).sum(),
+               selfenergy_total=pref * q0.sum(), tension_part=rho * gg_m.sum(), K_G=KG,
+               disc_profile_err=float(np.ptp(mu_disc - d[:, 2])))
+    out["gamma"] = out["gamma_bulk"] + out["gamma_edge"]
+    ol.last_mean = m
+    return out
