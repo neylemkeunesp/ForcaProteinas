@@ -31,13 +31,13 @@ for k, r in enumerate(rs):
 for r, rec in ell.items():
     es = [1, 2, 3, 6, 12, 24]
     ax[2].plot(es, [rec[f"quad_far_ell{e}"][-1] for e in es], "o-", label=f"r={float(r):g}")
-ax[0].set_title(r"linear $-\rho\,\Sigma\langle|\nabla h|^2\rangle$ (sem ajuste)")
-ax[1].set_title("quadrático: borda (■) e longe (▲), ℓ = 3")
-ax[2].set_title("parte 'longe' vs largura ℓ da faixa de borda")
+ax[0].set_title(r"linear $-\rho\,\Sigma\langle|\nabla h|^2\rangle$ (no fit)")
+ax[1].set_title("quadratic: rim (■) and far (▲), ℓ = 3")
+ax[2].set_title("far part vs rim-strip width ℓ")
 for i in (0, 1):
     ax[i].set_xscale("log"); ax[i].set_xlabel(r"$R/a_0$"); ax[i].set_ylabel(r"$\hat A=-R^2D/(0.75a_{ef}^4)$")
 ax[0].legend(fontsize=6); ax[0].axhline(0, color="k", lw=0.5)
-ax[2].set_xscale("log"); ax[2].set_xlabel(r"$\ell/a_0$"); ax[2].set_ylabel(r"$\hat A_{longe}$ (R=90)"); ax[2].legend(fontsize=7)
+ax[2].set_xscale("log"); ax[2].set_xlabel(r"$\ell/a_0$"); ax[2].set_ylabel(r"$\hat A_{far}$ (R=90)"); ax[2].legend(fontsize=7)
 ax[2].axhline(0, color="k", lw=0.5)
 fig.tight_layout(); fig.savefig("results/f6d_decomposition.png", dpi=150)
 json.dump(out, open("results/f6d_scheme.json", "w"), indent=1, default=float)

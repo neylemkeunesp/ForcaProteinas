@@ -27,7 +27,8 @@ cases = [(512, 16), (512, 32), (1024, 64), (1024, 128)]
 pair = json.load(open("results/f9_summary.json"))["cases"]
 out = {}
 import sys
-RADII = [float(x) for x in sys.argv[1:]] or [4.0, 6.0]
+PLOT_ONLY = sys.argv[1:] == ["--plot"]   # só refaz a figura a partir do json
+RADII = [] if PLOT_ONLY else ([float(x) for x in sys.argv[1:]] or [4.0, 6.0])
 for r in RADII:
     rows = []
     for L, xi in cases:
@@ -53,8 +54,8 @@ json.dump(out, open("results/f10_continuum.json", "w"), indent=1)
 fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
 for k, (r, o) in enumerate(out.items()):
     rows = o["rows"]; xi = [d["xi"] for d in rows]
-    ax[0].plot(xi, [d["K_G"] for d in rows], "o", color=f"C{k}", label=f"rede r={float(r):g}")
-    ax[0].plot(xi, [d["KG_cont"] for d in rows], "-", color=f"C{k}", label="contínuo exato")
+    ax[0].plot(xi, [d["K_G"] for d in rows], "o", color=f"C{k}", label=f"lattice r={float(r):g}")
+    ax[0].plot(xi, [d["KG_cont"] for d in rows], "-", color=f"C{k}", label="exact continuum")
     ax[0].plot(xi, [d["KG_asym"] for d in rows], ":", color=f"C{k}", label=r"$4\pi\kappa/\Lambda$")
     x = np.array([1 / d["Lambda"] for d in rows])
     for P, mk in (("P1", "v"), ("P2", "^"), ("P3", "s"), ("gamma", "o")):
@@ -64,9 +65,9 @@ for k, (r, o) in enumerate(out.items()):
     for g in o["gamma_pair"]:
         ax[1].plot(0, g, "*", ms=10, color=f"C{k}")
 ax[0].set_xscale("log"); ax[0].set_xlabel(r"$\xi/a_0$"); ax[0].set_ylabel(r"$K_G$"); ax[0].legend(fontsize=6)
-ax[0].set_title("rigidez gaussiana da inclinação")
+ax[0].set_title("Gaussian tilt stiffness")
 ax[1].axhline(0, color="k", lw=0.5); ax[1].set_xlabel(r"$1/\Lambda$"); ax[1].legend(fontsize=6, ncol=2)
-ax[1].set_title("decomposição de γ_disco (★: γ do par)")
+ax[1].set_title("decomposition of γ_disc (★: pair γ)")
 fig.tight_layout(); fig.savefig("results/f10_continuum.png", dpi=150)
 for r, o in out.items():
     print(r, {P: round(e["inf"], 3) for P, e in o["extrap"].items()}, "γ_par", np.round(o["gamma_pair"], 3))

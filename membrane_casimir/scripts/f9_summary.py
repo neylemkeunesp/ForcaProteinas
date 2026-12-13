@@ -24,16 +24,16 @@ for k, r in enumerate(("3", "4", "6", "8")):
         if r in d and not (xi == "64" and L == "512"):
             xs.append(float(xi)); gs.append(d[r]["gamma"])
     o = np.argsort(xs); gp = f6[f"{float(r)}"]["gamma_r"]
-    ax[0].plot(np.array(xs)[o], np.array(gs)[o] / gp, "o-", color=f"C{k}", label=f"r={r} disco isolado")
+    ax[0].plot(np.array(xs)[o], np.array(gs)[o] / gp, "o-", color=f"C{k}", label=f"r={r} isolated disc")
     pts = [(d["xi"], d["gamma_pair"]) for d in summ.values() if f"{d['r']:g}" == r]
     ax[0].plot([p[0] for p in pts], [p[1] / gp for p in pts], "s", mfc="none", ms=9, color=f"C{k}")
 ax[0].axhline(1, color="k", lw=0.6); ax[0].set_xscale("log"); ax[0].set_xlabel(r"$\xi/a_0$")
-ax[0].set_ylabel(r"$\gamma/\gamma_r^{par}(\sigma=0)$"); ax[0].legend(fontsize=7)
-ax[0].set_title("γ: disco isolado (●) e o que zera a cauda no par (□)")
+ax[0].set_ylabel(r"$\gamma/\gamma_r^{pair}(\sigma=0)$"); ax[0].legend(fontsize=7)
+ax[0].set_title("γ: isolated disc (●) and value cancelling the pair tail (□)")
 ax[1].plot([d["a_ef"] for d in summ.values()], c1, "o")
 for d in summ.values():
     ax[1].annotate(f"ξ={d['xi']:g}", (d["a_ef"], d["c1"]), fontsize=7, xytext=(3, 3), textcoords="offset points")
 ax[1].axhline(0, color="k", lw=0.6); ax[1].set_xlabel(r"$a_{ef}/a_0$"); ax[1].set_ylabel(r"$c_1$")
-ax[1].set_title(f"c₁ com a cauda removida: {c1.mean():.2f} ± {c1.std(ddof=1):.2f} (dispersão)")
+ax[1].set_title(f"c₁ with tail removed: {c1.mean():.2f} ± {c1.std(ddof=1):.2f} (spread)")
 fig.tight_layout(); fig.savefig("results/f9_tension.png", dpi=150)
 print(json.dumps(out, indent=1))
